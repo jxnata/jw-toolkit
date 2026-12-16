@@ -1,6 +1,10 @@
+import type { LucideIconName } from '@/components/option-icon'
+
 export interface VisitOption {
 	value: string
+	// jw-icons glyph, used when there is no lucideIcon
 	icon: string
+	lucideIcon?: LucideIconName
 	iconColor: string
 	bgColor: string
 	title: string
@@ -84,6 +88,7 @@ export const notFoundOptions: VisitOption[] = [
 	{
 		value: 'Ninguém em casa',
 		icon: '\ue665',
+		lucideIcon: 'door-closed',
 		iconColor: '#bf616a',
 		bgColor: 'bg-danger/10',
 		title: 'Ninguém em casa',
@@ -92,6 +97,7 @@ export const notFoundOptions: VisitOption[] = [
 	{
 		value: 'Mudou-se',
 		icon: '\ue6c7',
+		lucideIcon: 'truck',
 		iconColor: '#bf616a',
 		bgColor: 'bg-danger/10',
 		title: 'Mudou-se',
@@ -100,6 +106,7 @@ export const notFoundOptions: VisitOption[] = [
 	{
 		value: 'Faleceu',
 		icon: '\ue6ee',
+		lucideIcon: 'flower',
 		iconColor: '#bf616a',
 		bgColor: 'bg-danger/10',
 		title: 'Faleceu',
@@ -108,6 +115,7 @@ export const notFoundOptions: VisitOption[] = [
 	{
 		value: 'Não mora surdo aqui',
 		icon: '\ue699',
+		lucideIcon: 'user-x',
 		iconColor: '#bf616a',
 		bgColor: 'bg-danger/10',
 		title: 'Não mora surdo aqui',
@@ -116,6 +124,7 @@ export const notFoundOptions: VisitOption[] = [
 	{
 		value: 'Endereço não localizado',
 		icon: '\ue67d',
+		lucideIcon: 'map-pin-x',
 		iconColor: '#bf616a',
 		bgColor: 'bg-danger/10',
 		title: 'Endereço não localizado',

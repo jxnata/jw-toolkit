@@ -1,4 +1,5 @@
 import { foundOptions, NOT_VISITED, notFoundOptions, questionOptions } from '@/constants/visit-results'
+import OptionIcon from '@/components/option-icon'
 import { useSession } from '@/contexts/session-provider'
 import useMyAssignments from '@/hooks/use-my-assignments'
 import { useThemedColors } from '@/hooks/use-themed-colors'
@@ -103,9 +104,7 @@ const MapFinish = () => {
 										isSelected ? 'border-primary bg-primary/5' : 'border-border bg-card'
 									}`}>
 									<View className={`size-12 items-center justify-center rounded-full p-2 ${option.bgColor}`}>
-										<Text className="font-icons text-2xl" style={{ color: option.iconColor }}>
-											{option.icon}
-										</Text>
+										<OptionIcon icon={option.icon} lucideIcon={option.lucideIcon} color={option.iconColor} />
 									</View>
 									<View className="flex-1">
 										<Text className="font-bold text-base text-foreground">{option.title}</Text>
