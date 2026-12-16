@@ -1,12 +1,20 @@
-import { DoorClosed, Flower, MapPinX, Truck, UserX } from 'lucide-react-native'
+import { createLucideIcon, DoorClosed, MapPinX, Truck, UserX } from 'lucide-react-native'
 import { Text } from 'react-native'
+
+// Lucide has no headstone: drawn on its 24x24 grid so it matches the other icons
+const Headstone = createLucideIcon('Headstone', [
+	['path', { d: 'M7 17V9a5 5 0 0 1 10 0v8', key: 'stone' }],
+	['rect', { x: '4', y: '17', width: '16', height: '4', rx: '1', key: 'base' }],
+	['path', { d: 'M10 10h4', key: 'line-1' }],
+	['path', { d: 'M10 13h4', key: 'line-2' }],
+])
 
 // Lucide icons used where jw-icons has no clear drawing. Options refer to them by name,
 // so the constants stay free of react-native imports (they are unit tested with bun)
 const LUCIDE_ICONS = {
 	'door-closed': DoorClosed,
 	truck: Truck,
-	flower: Flower,
+	headstone: Headstone,
 	'user-x': UserX,
 	'map-pin-x': MapPinX,
 } as const

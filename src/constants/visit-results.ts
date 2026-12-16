@@ -106,7 +106,7 @@ export const notFoundOptions: VisitOption[] = [
 	{
 		value: 'Faleceu',
 		icon: '\ue6ee',
-		lucideIcon: 'flower',
+		lucideIcon: 'headstone',
 		iconColor: '#bf616a',
 		bgColor: 'bg-danger/10',
 		title: 'Faleceu',
