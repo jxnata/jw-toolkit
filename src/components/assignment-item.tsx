@@ -4,6 +4,7 @@ import { usePersonalAnnotations } from '@/hooks/use-personal-annotations'
 import { Map } from '@/interfaces'
 import { formatDate } from '@/utils/date-format'
 import { firstName } from '@/utils/first-name'
+import { formatVisitResult } from '@/utils/format-visit-result'
 import { getLocationDistance } from '@/utils/get-location-distance'
 import { useQuery } from '@tanstack/react-query'
 import { LocationObjectCoords } from 'expo-location'
@@ -69,11 +70,9 @@ const AssignmentItem = ({ map, location, hidePublisher, onPress }: AssignmentPro
 							<Text className="font-regular text-xs text-foreground opacity-80">
 								Visitado {map.visited_by ? `por ${firstName(map.visited_by)} ` : ''}em {formatDate(map.visited)}
 							</Text>
-							{found ? (
-								<Text className="font-semibold text-xs text-success">Encontrado</Text>
-							) : (
-								<Text className="font-semibold text-xs text-primary-600">Não encontrado</Text>
-							)}
+							<Text className={`font-semibold text-xs ${found ? 'text-success' : 'text-primary-600'}`}>
+								{formatVisitResult(found, map.found_info)}
+							</Text>
 						</View>
 					) : (
 						<Text className="font-regular text-xs text-foreground opacity-80">Ainda não visitado</Text>

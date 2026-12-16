@@ -10,6 +10,7 @@ import { Dimensions, Text, TouchableOpacity, View } from 'react-native'
 import { MAP_STATUS_LABELS } from '@/constants/content'
 import { formatDate } from '@/utils/date-format'
 import { firstName } from '@/utils/first-name'
+import { formatVisitResult } from '@/utils/format-visit-result'
 import { compact, uniq, uniqBy } from 'lodash'
 
 const screenWidth = Dimensions.get('screen').width
@@ -99,11 +100,9 @@ const MapGroupItem = ({ group, location, onPress }: MapGroupItemProps) => {
 										Visitado {lastVisited.visited_by ? `por ${firstName(lastVisited.visited_by)} ` : ''}em{' '}
 										{formatDate(lastVisited.visited)}
 									</Text>
-									{found ? (
-										<Text className="pt-0 font-semibold text-xs text-success">Encontrado</Text>
-									) : (
-										<Text className="pt-0 font-semibold text-xs text-primary-600">Não encontrado</Text>
-									)}
+									<Text className={`pt-0 font-semibold text-xs ${found ? 'text-success' : 'text-primary-600'}`}>
+										{formatVisitResult(found, lastVisited.found_info)}
+									</Text>
 								</View>
 							) : (
 								<Text className="pt-[5px] font-regular text-xs text-foreground opacity-80">Ainda não visitado</Text>

@@ -1,6 +1,7 @@
 import { STATUS_NAME } from '@/constants/content'
 import { Map } from '@/interfaces'
 import { formatDate } from '@/utils/date-format'
+import { formatVisitResult } from '@/utils/format-visit-result'
 import { isValidCoordinate } from '@/utils/is-valid-coordinate'
 
 const escapeHtml = (value: unknown) =>
@@ -17,9 +18,7 @@ const visitInfo = (map: Map) => {
 	if (!map.visited) return 'Ainda não visitado'
 
 	const by = map.visited_by ? ` por ${map.visited_by}` : ''
-	const found = map.found ? `Encontrado${map.found_info ? ` - ${map.found_info}` : ''}` : 'Não encontrado'
-
-	return `Visitado${by} em ${formatDate(map.visited)} (${found})`
+	return `Visitado${by} em ${formatDate(map.visited)} (${formatVisitResult(map.found, map.found_info)})`
 }
 
 export const mapPdfFileName = (map: Map) => {

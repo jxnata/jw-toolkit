@@ -67,6 +67,11 @@ describe('buildMapPdfHtml', () => {
 		const html = buildMapPdfHtml(makeMap({ visited: Date.UTC(2026, 0, 10, 12), found: false }))
 		expect(html).toContain('Não encontrado')
 	})
+
+	it('shows why the resident was not found', () => {
+		const html = buildMapPdfHtml(makeMap({ visited: Date.UTC(2026, 0, 10, 12), found: false, found_info: 'Mudou-se' }))
+		expect(html).toContain('Não encontrado - Mudou-se')
+	})
 })
 
 describe('mapPdfFileName', () => {
