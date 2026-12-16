@@ -17,9 +17,8 @@ bun lint            # Run ESLint
 bun lint-fix        # Fix linting issues
 bun format          # Format with Prettier
 bun run ts:check    # TypeScript type checking
+bun run test        # Unit tests (Jest + jest-expo); not `bun test`, which is Bun's own runner
 ```
-
-No test suite is configured in this project.
 
 ## Tech Stack
 

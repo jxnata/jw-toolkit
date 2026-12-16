@@ -24,4 +24,5 @@ jobs:
         run: bun run ts:check
 
       - name: Test
-        run: bun test --passWithNoTests
+        # The suite uses Jest (jest-expo mocks React Native); `bun test` would run Bun's own runner instead
+        run: bun run test --ci
