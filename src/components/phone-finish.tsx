@@ -54,7 +54,7 @@ const answeredOptions = [
 		title: 'Convidei para o Congresso',
 		description: 'Enviou convite para o Congresso',
 	},
-	{ value: 'Outro', icon: '\ue63f', title: 'Outro', description: 'Outra situação ocorreu' },
+	{ value: 'Outro', icon: '\ue6d9', title: 'Outro', description: 'Outra situação ocorreu' },
 ].map((option) => ({ ...option, iconColor: '#bb7424', bgColor: 'bg-primary/10' }))
 
 // Finish flow of a phone territory, shared by the admin ("my assignments") and publisher stacks

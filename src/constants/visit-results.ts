@@ -7,6 +7,9 @@ export interface VisitOption {
 	description: string
 }
 
+// Returns the map without recording a visit (keeps the last visit date)
+export const NOT_VISITED = 'not_visited'
+
 export const questionOptions: VisitOption[] = [
 	{
 		value: 'yes',
@@ -23,6 +26,14 @@ export const questionOptions: VisitOption[] = [
 		bgColor: 'bg-danger/10',
 		title: 'Não',
 		description: 'Não encontrei o morador',
+	},
+	{
+		value: NOT_VISITED,
+		icon: '\ue609',
+		iconColor: '#bb7424',
+		bgColor: 'bg-primary/10',
+		title: 'Não visitei',
+		description: 'Só devolver o mapa, sem registrar visita',
 	},
 ]
 
@@ -61,7 +72,7 @@ export const foundOptions: VisitOption[] = [
 	},
 	{
 		value: 'Outro',
-		icon: '',
+		icon: '\ue6d9',
 		iconColor: '#bb7424',
 		bgColor: 'bg-primary/10',
 		title: 'Outro',
@@ -72,7 +83,7 @@ export const foundOptions: VisitOption[] = [
 export const notFoundOptions: VisitOption[] = [
 	{
 		value: 'Ninguém em casa',
-		icon: '',
+		icon: '\ue665',
 		iconColor: '#bf616a',
 		bgColor: 'bg-danger/10',
 		title: 'Ninguém em casa',
@@ -80,7 +91,7 @@ export const notFoundOptions: VisitOption[] = [
 	},
 	{
 		value: 'Mudou-se',
-		icon: '',
+		icon: '\ue6c7',
 		iconColor: '#bf616a',
 		bgColor: 'bg-danger/10',
 		title: 'Mudou-se',
@@ -88,7 +99,7 @@ export const notFoundOptions: VisitOption[] = [
 	},
 	{
 		value: 'Faleceu',
-		icon: '',
+		icon: '\ue6ee',
 		iconColor: '#bf616a',
 		bgColor: 'bg-danger/10',
 		title: 'Faleceu',
@@ -96,7 +107,7 @@ export const notFoundOptions: VisitOption[] = [
 	},
 	{
 		value: 'Não mora surdo aqui',
-		icon: '',
+		icon: '\ue699',
 		iconColor: '#bf616a',
 		bgColor: 'bg-danger/10',
 		title: 'Não mora surdo aqui',
@@ -104,7 +115,7 @@ export const notFoundOptions: VisitOption[] = [
 	},
 	{
 		value: 'Endereço não localizado',
-		icon: '',
+		icon: '\ue67d',
 		iconColor: '#bf616a',
 		bgColor: 'bg-danger/10',
 		title: 'Endereço não localizado',
@@ -112,7 +123,7 @@ export const notFoundOptions: VisitOption[] = [
 	},
 	{
 		value: 'Outro motivo',
-		icon: '',
+		icon: '\ue6d9',
 		iconColor: '#bf616a',
 		bgColor: 'bg-danger/10',
 		title: 'Outro motivo',
