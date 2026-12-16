@@ -1,6 +1,7 @@
 import Button from '@/components/button'
 import Input from '@/components/input'
 import { useSession } from '@/contexts/session-provider'
+import { useLimitCheck } from '@/hooks/use-limit-check'
 import { error, success } from '@/messages/add'
 import { phonesService } from '@/services/instantdb'
 import { formatPhone, parsePhoneList } from '@/utils/phone-number'
@@ -17,12 +18,17 @@ const plural = (count: number, one: string, many: string) => `${count} ${count =
 
 const AddPhone = () => {
 	const { congregation } = useSession()
+	const { checkPhoneLimit } = useLimitCheck()
 	const { control, formState, handleSubmit } = useForm<AddPhoneForm>({ mode: 'onChange', defaultValues: { numbers: '' } })
 
 	const parsed = parsePhoneList(useWatch({ control, name: 'numbers' }))
 
 	const save: SubmitHandler<AddPhoneForm> = async (data) => {
 		if (!congregation) return
+
+		if (!checkPhoneLimit()) {
+			return
+		}
 
 		const { numbers, invalid, repeated } = parsePhoneList(data.numbers)
 		if (numbers.length === 0) return
