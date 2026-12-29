@@ -3,7 +3,7 @@ import Button from '@/components/button'
 import Dropdown from '@/components/dropdown'
 import Input from '@/components/input'
 import SelectLocation from '@/components/select-location'
-import { STATUS_LIST } from '@/constants/content'
+import { TAG_OPTIONS } from '@/constants/status-options'
 import useCities from '@/hooks/use-cities'
 import { useThemedColors } from '@/hooks/use-themed-colors'
 import { Map } from '@/interfaces'
@@ -196,7 +196,7 @@ const EditMap = () => {
 					<Dropdown
 						label="Status"
 						placeholder="Selecione um status..."
-						options={STATUS_LIST}
+						options={TAG_OPTIONS}
 						selectedValue={value}
 						onValueChange={onChange}
 					/>

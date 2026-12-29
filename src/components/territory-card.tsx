@@ -1,10 +1,11 @@
+import OptionIcon from '@/components/option-icon'
 import Text from '@/components/text'
 import { useFontScale } from '@/hooks/use-font-scale'
 import { useThemedColors } from '@/hooks/use-themed-colors'
 import { formatDate } from '@/utils/date-format'
 import { firstName } from '@/utils/first-name'
-import { formatVisitResult } from '@/utils/format-visit-result'
-import { MessageCircle } from 'lucide-react-native'
+import { formatVisitResult, getVisitOption } from '@/utils/format-visit-result'
+import { CalendarDays, Clock, MessageCircle } from 'lucide-react-native'
 import { TouchableOpacity, View } from 'react-native'
 
 type TerritoryCardProps = {
@@ -36,18 +37,27 @@ export const AssignedTo = ({ name }: { name: string }) => (
 	</Text>
 )
 
+/** Line of a card with an icon before the text, aligned to its first line. */
+const IconLine = ({ icon, children }: { icon: React.ReactNode; children: React.ReactNode }) => (
+	<View className="flex-row gap-2">
+		<View className="flex-row items-center self-start">
+			{/* Zero width character: gives this view the height of a line in any font size, to center the icon on it */}
+			<Text className="text-sm">{'\u200B'}</Text>
+			{icon}
+		</View>
+		<View className="flex-1">{children}</View>
+	</View>
+)
+
 /** Personal annotation of the user. The icon tells it apart from the data of the map. */
 export const AnnotationNote = ({ children }: { children: string }) => {
 	const { colors } = useThemedColors()
 	const { scaled } = useFontScale()
 
 	return (
-		<View className="flex-row gap-2">
-			<View className="pt-1">
-				<MessageCircle size={scaled(15)} color={colors.info} accessibilityLabel="Anotação pessoal" />
-			</View>
-			<Text className="flex-1 font-semibold text-sm text-info">{children}</Text>
-		</View>
+		<IconLine icon={<MessageCircle size={scaled(20)} color={colors.info} accessibilityLabel="Anotação pessoal" />}>
+			<Text className="font-semibold text-sm text-info">{children}</Text>
+		</IconLine>
 	)
 }
 
@@ -56,18 +66,33 @@ type VisitInfoProps = {
 }
 
 export const VisitInfo = ({ visit }: VisitInfoProps) => {
-	if (!visit.visited) return <Text className="font-semibold text-sm text-positive">Ainda não visitado</Text>
+	const { colors } = useThemedColors()
+	const { scaled } = useFontScale()
+	const size = scaled(20)
+
+	if (!visit.visited) {
+		return (
+			<IconLine icon={<Clock size={size} color={colors.positive} />}>
+				<Text className="font-semibold text-sm text-positive">Ainda não visitado</Text>
+			</IconLine>
+		)
+	}
 
 	const found = !!visit.found
+	const { icon, lucideIcon } = getVisitOption(found, visit.found_info)
 
 	return (
-		<View>
-			<Text className="font-medium text-sm text-foreground opacity-80">
-				Visitado {visit.visited_by ? `por ${firstName(visit.visited_by)} ` : ''}em {formatDate(visit.visited)}
-			</Text>
-			<Text className={`font-bold text-sm ${found ? 'text-positive' : 'text-accent'}`}>
-				{formatVisitResult(found, visit.found_info)}
-			</Text>
+		<View className="gap-1">
+			<IconLine icon={<CalendarDays size={size} color={colors.foreground} opacity={0.8} />}>
+				<Text className="font-medium text-sm text-foreground opacity-80">
+					Visitado {visit.visited_by ? `por ${firstName(visit.visited_by)} ` : ''}em {formatDate(visit.visited)}
+				</Text>
+			</IconLine>
+			<IconLine icon={<OptionIcon icon={icon} lucideIcon={lucideIcon} size={size} color={found ? colors.positive : colors.accent} />}>
+				<Text className={`font-bold text-sm ${found ? 'text-positive' : 'text-accent'}`}>
+					{formatVisitResult(found, visit.found_info)}
+				</Text>
+			</IconLine>
 		</View>
 	)
 }

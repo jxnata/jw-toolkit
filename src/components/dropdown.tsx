@@ -1,14 +1,34 @@
 import Text from '@/components/text'
 import { useFontScale } from '@/hooks/use-font-scale'
 import { useThemedColors } from '@/hooks/use-themed-colors'
-import { CheckCircle, ChevronDown, Circle, RefreshCcw, X } from 'lucide-react-native'
+import { CheckCircle, ChevronDown, Circle, LucideIcon, RefreshCcw, X } from 'lucide-react-native'
 import React, { useState } from 'react'
 import { ActivityIndicator, FlatList, Modal, Pressable, TouchableOpacity, useWindowDimensions, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
+type Option = {
+	label: string
+	value: string
+	// Shown in white over the background color class
+	icon?: LucideIcon
+	color?: string
+}
+
+const OptionBadge = ({ icon: Icon, color = 'bg-stone-500' }: Option) => {
+	const { scaled } = useFontScale()
+
+	if (!Icon) return null
+
+	return (
+		<View className={`rounded-full p-2 ${color}`}>
+			<Icon size={scaled(18)} strokeWidth={2.5} color="white" />
+		</View>
+	)
+}
+
 type Props = {
 	selectedValue: string | undefined
-	options: { label: string; value: string }[]
+	options: Option[]
 	label?: string
 	placeholder: string
 	disabled?: boolean
@@ -55,7 +75,8 @@ const Dropdown = ({
 		setTimeout(toggle, 100)
 	}
 
-	const selectedLabel = selectedValue && options?.length ? options.find((o) => o.value === selectedValue)?.label : undefined
+	const selected = selectedValue && options?.length ? options.find((o) => o.value === selectedValue) : undefined
+	const selectedLabel = selected?.label
 
 	return (
 		<View className={TriggerComponent ? 'max-w-full' : 'mb-3'}>
@@ -77,6 +98,7 @@ const Dropdown = ({
 					accessibilityRole="button"
 					accessibilityState={{ selected: selectedValue !== undefined }}
 					className={`min-h-[54px] w-full flex-row items-center justify-between gap-2 rounded-xl border border-border bg-card px-4 py-3 ${disabled ? 'opacity-50' : ''}`}>
+					{selected && <OptionBadge {...selected} />}
 					<Text className="flex-1 font-medium text-foreground">{selectedLabel || placeholder}</Text>
 					<ChevronDown size={scaled(20)} color={colors.foreground} />
 				</Pressable>
@@ -123,6 +145,7 @@ const Dropdown = ({
 									) : (
 										<Circle size={scaled(22)} color={colors.foreground + '80'} />
 									)}
+									<OptionBadge {...item} />
 									<Text className="flex-1 font-medium text-foreground">{item.label}</Text>
 								</Pressable>
 							)}

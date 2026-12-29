@@ -4,6 +4,7 @@ import FilterChip from '@/components/filter-chip'
 import Input from '@/components/input'
 import MapGroupItem from '@/components/map-group-item'
 import MapItem from '@/components/map-item'
+import { MAP_FILTERS } from '@/constants/status-options'
 import useCities from '@/hooks/use-cities'
 import { useLocation } from '@/hooks/use-location'
 import useMaps from '@/hooks/use-maps'
@@ -46,14 +47,7 @@ const Maps = () => {
 	const citiesList = cities.map((c) => ({ label: `${c.name} (${c.mapsCount})`, value: c.id }))
 	const selectedCity = citiesList.find((c) => c.value === effectiveSearchCity)?.label
 
-	const statusList = [
-		{ label: 'Todos', value: '' },
-		{ label: 'Designados', value: 'assigned' },
-		{ label: 'Livres', value: 'unassigned' },
-		{ label: 'Não visitar', value: 'no-visit' },
-		{ label: 'Estudante', value: 'student' },
-	]
-	const selectedStatus = statusList.find((s) => s.value === status)?.label
+	const selectedStatus = MAP_FILTERS.find((s) => s.value === status)
 
 	const enterSelectionMode = () => {
 		setSelectionMode(true)
@@ -138,10 +132,12 @@ const Maps = () => {
 					<Dropdown
 						label="Status"
 						placeholder="Todos"
-						options={statusList}
+						options={MAP_FILTERS}
 						selectedValue={status}
 						onValueChange={setStatus}
-						TriggerComponent={<FilterChip icon={FilterIcon}>{selectedStatus}</FilterChip>}
+						TriggerComponent={
+							<FilterChip icon={(status && selectedStatus?.icon) || FilterIcon}>{selectedStatus?.label}</FilterChip>
+						}
 					/>
 					<Dropdown
 						label="Cidade"

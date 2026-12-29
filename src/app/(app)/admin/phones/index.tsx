@@ -4,6 +4,7 @@ import FilterChip from '@/components/filter-chip'
 import Input from '@/components/input'
 import PhoneItem from '@/components/phone-item'
 import SkeletonItem from '@/components/skeleton-item'
+import { PHONE_FILTERS } from '@/constants/status-options'
 import usePhones, { PhoneStatus } from '@/hooks/use-phones'
 import { useThemedColors } from '@/hooks/use-themed-colors'
 import { Stack, useRouter } from 'expo-router'
@@ -11,12 +12,6 @@ import { FilterIcon, PlusCircle } from 'lucide-react-native'
 import { useState } from 'react'
 import { FlatList, TouchableOpacity, View } from 'react-native'
 import { useDebounce } from 'use-debounce'
-
-const statusList = [
-	{ label: 'Todos', value: '' },
-	{ label: 'Designados', value: 'assigned' },
-	{ label: 'Livres', value: 'unassigned' },
-]
 
 const Phones = () => {
 	const router = useRouter()
@@ -27,7 +22,7 @@ const Phones = () => {
 
 	const { phones, loading, total } = usePhones({ search, status })
 
-	const selectedStatus = statusList.find((s) => s.value === status)?.label
+	const selectedStatus = PHONE_FILTERS.find((s) => s.value === status)
 
 	const HeaderRight = () => (
 		<TouchableOpacity onPress={() => router.push('/admin/phones/add')} className="mx-2">
@@ -42,10 +37,12 @@ const Phones = () => {
 				<Dropdown
 					label="Status"
 					placeholder="Todos"
-					options={statusList}
+					options={PHONE_FILTERS}
 					selectedValue={status}
 					onValueChange={setStatus}
-					TriggerComponent={<FilterChip icon={FilterIcon}>{selectedStatus}</FilterChip>}
+					TriggerComponent={
+						<FilterChip icon={(status && selectedStatus?.icon) || FilterIcon}>{selectedStatus?.label}</FilterChip>
+					}
 				/>
 				<Text className="font-medium text-sm text-foreground opacity-80">{total} telefones</Text>
 			</View>

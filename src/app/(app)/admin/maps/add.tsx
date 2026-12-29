@@ -3,7 +3,7 @@ import Button from '@/components/button'
 import Dropdown from '@/components/dropdown'
 import Input from '@/components/input'
 import SelectLocation from '@/components/select-location'
-import { STATUS_LIST } from '@/constants/content'
+import { TAG_OPTIONS } from '@/constants/status-options'
 import { useSession } from '@/contexts/session-provider'
 import useCities from '@/hooks/use-cities'
 import { useLimitCheck } from '@/hooks/use-limit-check'
@@ -182,7 +182,7 @@ const AddMap = () => {
 					<Dropdown
 						label="Status"
 						placeholder="Selecione um status..."
-						options={STATUS_LIST}
+						options={TAG_OPTIONS}
 						selectedValue={value}
 						onValueChange={onChange}
 					/>

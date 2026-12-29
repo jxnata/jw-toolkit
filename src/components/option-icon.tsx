@@ -26,16 +26,17 @@ type Props = {
 	icon?: string
 	lucideIcon?: LucideIconName
 	color: string
+	size?: number
 }
 
-const OptionIcon = ({ icon, lucideIcon, color }: Props) => {
+const OptionIcon = ({ icon, lucideIcon, color, size = 24 }: Props) => {
 	if (lucideIcon) {
 		const Icon = LUCIDE_ICONS[lucideIcon]
-		return <Icon size={24} strokeWidth={1.5} color={color} />
+		return <Icon size={size} strokeWidth={size < 24 ? 2 : 1.5} color={color} />
 	}
 
 	return (
-		<Text allowFontScaling={false} className="font-icons text-2xl" style={{ color }}>
+		<Text allowFontScaling={false} className="font-icons" style={{ color, fontSize: size, lineHeight: size * 1.2 }}>
 			{icon}
 		</Text>
 	)
