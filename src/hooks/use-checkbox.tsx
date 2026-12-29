@@ -1,5 +1,6 @@
+import Text from '@/components/text'
 import { useState } from 'react'
-import { Pressable, Text, View } from 'react-native'
+import { Pressable, View } from 'react-native'
 
 type CheckboxComponentProps = {
 	onChange?: () => void
@@ -29,13 +30,15 @@ const useCheckbox = (options: string[], initialSelected?: string[], unique?: boo
 
 	const CheckboxComponent = ({ onChange }: CheckboxComponentProps) => {
 		return (
-			<View className="flex-row items-center gap-1">
+			<View className="flex-row flex-wrap items-center gap-1 rounded-xl bg-foreground p-2">
 				{options.map((option) => (
 					<Pressable
 						key={option}
-						className={`rounded-lg p-2.5 ${isSelected(option) ? 'bg-primary-600' : 'bg-card'}`}
+						className={`rounded-lg px-3 py-2.5 ${isSelected(option) ? 'bg-primary-700' : 'bg-card'}`}
 						onPress={() => onChangeSelected(option, onChange)}>
-						<Text className={`font-bold text-xs ${isSelected(option) ? 'text-background' : 'text-foreground'}`}>
+						<Text
+							maxFontSizeMultiplier={1.6}
+							className={`font-bold text-sm ${isSelected(option) ? 'text-white' : 'text-foreground'}`}>
 							{option}
 						</Text>
 					</Pressable>

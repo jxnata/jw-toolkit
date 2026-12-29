@@ -1,3 +1,4 @@
+import Text from '@/components/text'
 import Button from '@/components/button'
 import { useSession } from '@/contexts/session-provider'
 import useMaps from '@/hooks/use-maps'
@@ -7,7 +8,7 @@ import { mapsService } from '@/services/instantdb/maps-service'
 import { isOfflineError } from '@/utils/is-offline-error'
 import { router, Stack } from 'expo-router'
 import { Trash2, X } from 'lucide-react-native'
-import { Alert, Text, TouchableOpacity, View } from 'react-native'
+import { Alert, ScrollView, TouchableOpacity, View } from 'react-native'
 import Toast from 'react-native-toast-message'
 
 const MapsOptions = () => {
@@ -58,40 +59,40 @@ const MapsOptions = () => {
 	)
 
 	return (
-		<View className="flex">
+		<View className="flex-1 bg-background">
 			<Stack.Screen options={{ title: 'Opções', headerRight: HeaderRight }} />
-			<View className="flex h-full w-full bg-background p-4">
+			<ScrollView contentContainerClassName="p-4 pb-8">
 				<View className="mb-6 flex-col gap-3">
-					<Text className="font-semibold text-base text-foreground opacity-60">Resumo</Text>
+					<Text className="font-semibold text-base text-foreground opacity-80">Resumo</Text>
 					<View className="flex-col gap-2 rounded-xl bg-card p-4">
-						<View className="flex-row items-center justify-between py-1">
-							<Text className="font-medium text-foreground">Total de mapas</Text>
+						<View className="flex-row items-center justify-between gap-3 py-1">
+							<Text className="flex-1 font-medium text-foreground">Total de mapas</Text>
 							<Text className="font-bold text-foreground">{totalMaps}</Text>
 						</View>
 						<View className="h-px bg-border" />
-						<View className="flex-row items-center justify-between py-1">
-							<Text className="font-medium text-foreground">Designados</Text>
-							<Text className="font-bold text-primary">{assignedMaps}</Text>
+						<View className="flex-row items-center justify-between gap-3 py-1">
+							<Text className="flex-1 font-medium text-foreground">Designados</Text>
+							<Text className="font-bold text-accent">{assignedMaps}</Text>
 						</View>
 						<View className="h-px bg-border" />
-						<View className="flex-row items-center justify-between py-1">
-							<Text className="font-medium text-foreground">Livres</Text>
+						<View className="flex-row items-center justify-between gap-3 py-1">
+							<Text className="flex-1 font-medium text-foreground">Livres</Text>
 							<Text className="font-bold text-foreground">{unassignedMaps}</Text>
 						</View>
 					</View>
 				</View>
 
 				<View className="flex-col gap-3">
-					<Text className="font-semibold text-base text-foreground opacity-60">Ações</Text>
+					<Text className="font-semibold text-base text-foreground opacity-80">Ações</Text>
 					<Button
 						variant="danger"
 						onPress={confirmUnassignAll}
 						disabled={assignedMaps === 0}
-						left={<Trash2 size={16} color={colors.danger[500]} />}>
+						left={<Trash2 size={16} color={colors.negative} />}>
 						Remover todas as designações
 					</Button>
 				</View>
-			</View>
+			</ScrollView>
 		</View>
 	)
 }

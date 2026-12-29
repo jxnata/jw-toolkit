@@ -1,5 +1,5 @@
+import Text from '@/components/text'
 import { createLucideIcon, DoorClosed, MapPinX, Truck, UserX } from 'lucide-react-native'
-import { Text } from 'react-native'
 
 // Lucide has no headstone: drawn on its 24x24 grid so it matches the other icons
 const Headstone = createLucideIcon('Headstone', [
@@ -35,7 +35,7 @@ const OptionIcon = ({ icon, lucideIcon, color }: Props) => {
 	}
 
 	return (
-		<Text className="font-icons text-2xl" style={{ color }}>
+		<Text allowFontScaling={false} className="font-icons text-2xl" style={{ color }}>
 			{icon}
 		</Text>
 	)

@@ -1,3 +1,4 @@
+import Text from '@/components/text'
 import { useSession } from '@/contexts/session-provider'
 import { useLimitCheck } from '@/hooks/use-limit-check'
 import usePublishers from '@/hooks/use-publishers'
@@ -8,7 +9,7 @@ import { firstLetter } from '@/utils/first-letter'
 import { Stack, useRouter } from 'expo-router'
 import { CheckCircle, XCircle } from 'lucide-react-native'
 import { useEffect, useMemo, useState } from 'react'
-import { FlatList, RefreshControl, Text, TouchableOpacity, View } from 'react-native'
+import { FlatList, RefreshControl, TouchableOpacity, View } from 'react-native'
 
 const Publishers = () => {
 	const router = useRouter()
@@ -65,7 +66,7 @@ const Publishers = () => {
 	return (
 		<View className="flex">
 			<Stack.Screen options={{ title: 'Solicitações' }} />
-			<View className="flex h-full w-full bg-background p-2.5">
+			<View className="flex h-full w-full bg-background p-4">
 				<FlatList
 					data={list}
 					keyExtractor={(item) => item.id}
@@ -81,18 +82,26 @@ const Publishers = () => {
 									params: { data: JSON.stringify(item) },
 								})
 							}
-							className="flex-row items-center rounded-lg bg-card px-2 py-2">
-							<View className="mr-2.5 flex h-[35px] w-[35px] items-center justify-center rounded-full bg-card">
-								<Text className="font-bold text-lg text-foreground">{firstLetter(item.name)}</Text>
+							className="flex-row items-center rounded-xl bg-card px-4 py-3">
+							<View className="mr-3 size-10 items-center justify-center rounded-full bg-border">
+								<Text maxFontSizeMultiplier={1.2} className="font-bold text-lg text-foreground">
+									{firstLetter(item.name)}
+								</Text>
 							</View>
 							<View className="flex-1 flex-row items-center justify-between">
-								<Text className="font-semibold text-foreground">{item.name}</Text>
-								<View className="mt-1 flex-row gap-2">
-									<TouchableOpacity onPress={() => approve(item.id)} className="h-10 w-10 items-center justify-center">
-										<CheckCircle size={24} color={colors.success[500]} />
+								<Text className="flex-1 font-semibold text-foreground">{item.name}</Text>
+								<View className="flex-row">
+									<TouchableOpacity
+										onPress={() => approve(item.id)}
+										accessibilityLabel="Aprovar"
+										className="size-14 items-center justify-center">
+										<CheckCircle size={30} color={colors.success[500]} />
 									</TouchableOpacity>
-									<TouchableOpacity onPress={() => deny(item.id)} className="h-10 w-10 items-center justify-center">
-										<XCircle size={24} color={colors.danger[500]} />
+									<TouchableOpacity
+										onPress={() => deny(item.id)}
+										accessibilityLabel="Recusar"
+										className="size-14 items-center justify-center">
+										<XCircle size={30} color={colors.negative} />
 									</TouchableOpacity>
 								</View>
 							</View>

@@ -1,3 +1,4 @@
+import Text from '@/components/text'
 import useAllMaps from '@/hooks/use-all-maps'
 import { useLocation } from '@/hooks/use-location'
 import { useThemedColors } from '@/hooks/use-themed-colors'
@@ -5,7 +6,7 @@ import { coordinatesAverage } from '@/utils/coordinates-average'
 import { getPinColor } from '@/utils/get-pin-color'
 import { isValidCoordinate } from '@/utils/is-valid-coordinate'
 import { router, Stack } from 'expo-router'
-import { ActivityIndicator, Text, View } from 'react-native'
+import { ActivityIndicator, View } from 'react-native'
 import MapView, { Marker } from 'react-native-maps'
 
 const AllMaps = () => {
@@ -82,7 +83,7 @@ const AllMaps = () => {
 				{waiting && (
 					<View className="bg-background/80 absolute inset-0 items-center justify-center">
 						<View className="items-center">
-							<ActivityIndicator size="large" color={colors.primary[600]} />
+							<ActivityIndicator size="large" color={colors.accent} />
 							<Text className="py-2.5 font-medium text-xs text-foreground">Carregando mapas...</Text>
 						</View>
 					</View>

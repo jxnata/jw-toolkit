@@ -1,12 +1,13 @@
-import OptionIcon from '@/components/option-icon'
+import Button from '@/components/button'
+import FinishStep from '@/components/finish-step'
+import Text from '@/components/text'
 import { useSession } from '@/contexts/session-provider'
 import { useThemedColors } from '@/hooks/use-themed-colors'
 import { error, success } from '@/messages/edit'
 import { phonesService } from '@/services/instantdb'
-import { Stack, useLocalSearchParams, useRouter } from 'expo-router'
+import { useLocalSearchParams, useRouter } from 'expo-router'
 import { useState } from 'react'
-import { ActivityIndicator, Text, TouchableOpacity, View } from 'react-native'
-import { useSafeAreaInsets } from 'react-native-safe-area-context'
+import { ActivityIndicator, View } from 'react-native'
 
 type Step = 'question' | 'details'
 
@@ -64,7 +65,6 @@ const PhoneFinish = () => {
 	const router = useRouter()
 	const { publisher } = useSession()
 	const { colors } = useThemedColors()
-	const insets = useSafeAreaInsets()
 	const [step, setStep] = useState<Step>('question')
 	const [selected, setSelected] = useState<string | null>(null)
 	const [loading, setLoading] = useState(false)
@@ -107,7 +107,7 @@ const PhoneFinish = () => {
 	if (loading) {
 		return (
 			<View className="flex-1 items-center justify-center bg-background">
-				<ActivityIndicator size="large" color={colors.primary[600]} />
+				<ActivityIndicator size="large" color={colors.accent} />
 				<Text className="mt-4 font-semibold text-base text-foreground">Salvando...</Text>
 			</View>
 		)
@@ -117,45 +117,11 @@ const PhoneFinish = () => {
 	const title = step === 'question' ? 'Conseguiu falar com alguém?' : 'O que aconteceu?'
 
 	return (
-		<View className="flex-1 bg-background" style={{ paddingTop: insets.top, paddingBottom: insets.bottom }}>
-			<Stack.Screen options={{ title: 'Finalizar designação' }} />
-			<View className="flex-1 justify-between px-6 py-4">
-				<View className="gap-6">
-					<Text className="font-bold text-2xl text-foreground">{title}</Text>
-
-					<View className="gap-3">
-						{options.map((option) => {
-							const isSelected = selected === option.value
-							return (
-								<TouchableOpacity
-									key={option.value}
-									activeOpacity={0.8}
-									onPress={() => setSelected(option.value)}
-									className={`flex-row items-center gap-4 rounded-2xl border-2 p-4 ${
-										isSelected ? 'border-primary bg-primary/5' : 'border-border bg-card'
-									}`}>
-									<View className={`size-12 items-center justify-center rounded-full p-2 ${option.bgColor}`}>
-										<OptionIcon icon={option.icon} color={option.iconColor} />
-									</View>
-									<View className="flex-1">
-										<Text className="font-bold text-base text-foreground">{option.title}</Text>
-										<Text className="font-regular text-sm text-foreground opacity-60">{option.description}</Text>
-									</View>
-								</TouchableOpacity>
-							)
-						})}
-					</View>
-				</View>
-
-				<TouchableOpacity
-					activeOpacity={0.8}
-					onPress={handleFinish}
-					disabled={!selected}
-					className={`w-full items-center rounded-2xl py-4 ${selected ? 'bg-primary' : 'bg-border'}`}>
-					<Text className="font-bold text-[15px] text-white">Finalizar</Text>
-				</TouchableOpacity>
-			</View>
-		</View>
+		<FinishStep title={title} options={options} selected={selected} onSelect={setSelected}>
+			<Button onPress={handleFinish} disabled={!selected}>
+				Finalizar
+			</Button>
+		</FinishStep>
 	)
 }
 

@@ -1,3 +1,5 @@
+import FormScreen from '@/components/form-screen'
+import Text from '@/components/text'
 import Button from '@/components/button'
 import Input from '@/components/input'
 import { useSession } from '@/contexts/session-provider'
@@ -8,7 +10,7 @@ import { formatPhone, parsePhoneList } from '@/utils/phone-number'
 import { Stack, router } from 'expo-router'
 import { Save } from 'lucide-react-native'
 import { Controller, SubmitHandler, useForm, useWatch } from 'react-hook-form'
-import { Alert, KeyboardAvoidingView, Platform, ScrollView, Text } from 'react-native'
+import { Alert } from 'react-native'
 
 type AddPhoneForm = {
 	numbers: string
@@ -69,52 +71,50 @@ const AddPhone = () => {
 	}
 
 	return (
-		<KeyboardAvoidingView className="flex-1" behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
+		<FormScreen>
 			<Stack.Screen options={{ title: 'Novos telefones' }} />
-			<ScrollView className="flex-1 bg-background" contentContainerClassName="px-4 py-2" keyboardShouldPersistTaps="handled">
-				<Controller
-					control={control}
-					rules={{ validate: (value) => parsePhoneList(value).numbers.length > 0 }}
-					name="numbers"
-					render={({ field: { onChange, onBlur, value } }) => (
-						<Input
-							label="Números"
-							placeholder={'(11) 98765-4321\n(11) 3456-7890'}
-							multiline
-							textAlignVertical="top"
-							className="min-h-40"
-							autoFocus
-							onBlur={onBlur}
-							onChangeText={onChange}
-							value={value}
-						/>
-					)}
-				/>
-				<Text className="mb-3 font-regular text-sm text-foreground opacity-70">
-					Digite ou cole um número por linha. Números repetidos ou já cadastrados são ignorados.
+			<Controller
+				control={control}
+				rules={{ validate: (value) => parsePhoneList(value).numbers.length > 0 }}
+				name="numbers"
+				render={({ field: { onChange, onBlur, value } }) => (
+					<Input
+						label="Números"
+						placeholder={'(11) 98765-4321\n(11) 3456-7890'}
+						multiline
+						textAlignVertical="top"
+						className="min-h-40"
+						autoFocus
+						onBlur={onBlur}
+						onChangeText={onChange}
+						value={value}
+					/>
+				)}
+			/>
+			<Text className="mb-3 font-regular text-sm text-foreground opacity-80">
+				Digite ou cole um número por linha. Números repetidos ou já cadastrados são ignorados.
+			</Text>
+			{(parsed.numbers.length > 0 || parsed.invalid.length > 0) && (
+				<Text className="mb-3 font-medium text-sm text-foreground">
+					{plural(parsed.numbers.length, 'número válido', 'números válidos')}
+					{parsed.repeated > 0 && ` · ${plural(parsed.repeated, 'repetido', 'repetidos')}`}
+					{parsed.invalid.length > 0 && ` · ${plural(parsed.invalid.length, 'inválido', 'inválidos')}`}
 				</Text>
-				{(parsed.numbers.length > 0 || parsed.invalid.length > 0) && (
-					<Text className="mb-3 font-medium text-sm text-foreground">
-						{plural(parsed.numbers.length, 'número válido', 'números válidos')}
-						{parsed.repeated > 0 && ` · ${plural(parsed.repeated, 'repetido', 'repetidos')}`}
-						{parsed.invalid.length > 0 && ` · ${plural(parsed.invalid.length, 'inválido', 'inválidos')}`}
-					</Text>
-				)}
-				{parsed.invalid.length > 0 && (
-					<Text className="mb-3 font-regular text-sm text-danger">
-						Não serão salvos: {parsed.invalid.slice(0, 5).join(', ')}
-						{parsed.invalid.length > 5 && '…'}
-					</Text>
-				)}
-				<Button
-					disabled={!formState.isValid}
-					loading={formState.isSubmitting}
-					onPress={handleSubmit(save)}
-					left={<Save size={16} color="#ffffff" />}>
-					{parsed.numbers.length > 1 ? `Salvar ${parsed.numbers.length} telefones` : 'Salvar'}
-				</Button>
-			</ScrollView>
-		</KeyboardAvoidingView>
+			)}
+			{parsed.invalid.length > 0 && (
+				<Text className="mb-3 font-regular text-sm text-negative">
+					Não serão salvos: {parsed.invalid.slice(0, 5).join(', ')}
+					{parsed.invalid.length > 5 && '…'}
+				</Text>
+			)}
+			<Button
+				disabled={!formState.isValid}
+				loading={formState.isSubmitting}
+				onPress={handleSubmit(save)}
+				left={<Save size={16} color="#ffffff" />}>
+				{parsed.numbers.length > 1 ? `Salvar ${parsed.numbers.length} telefones` : 'Salvar'}
+			</Button>
+		</FormScreen>
 	)
 }
 

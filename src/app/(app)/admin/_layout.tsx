@@ -1,18 +1,8 @@
-import { useThemedColors } from '@/hooks/use-themed-colors'
-import { NativeStackNavigationOptions, Stack } from 'expo-router'
+import { mapHeaderOptions, useStackOptions } from '@/hooks/use-stack-options'
+import { Stack } from 'expo-router'
 
 export default function AdminLayout() {
-	const { colors } = useThemedColors()
-
-	const screenOptions: NativeStackNavigationOptions = {
-		headerShadowVisible: false,
-		headerStyle: { backgroundColor: colors.background },
-		headerTintColor: colors.foreground,
-		headerTitleStyle: { fontFamily: 'urbanist-bold' },
-		headerBackButtonDisplayMode: 'generic',
-		headerTitleAlign: 'center',
-		contentStyle: { backgroundColor: colors.background },
-	}
+	const screenOptions = useStackOptions()
 
 	return (
 		<Stack screenOptions={screenOptions}>
@@ -27,10 +17,7 @@ export default function AdminLayout() {
 			<Stack.Screen name="publishers/edit/[id]" />
 			<Stack.Screen name="my-assignments/index" />
 			<Stack.Screen name="my-assignments/group/[group_code]/index" />
-			<Stack.Screen
-				name="my-assignments/[id]"
-				options={{ presentation: 'modal', headerTransparent: true, headerStyle: { backgroundColor: 'transparent' } }}
-			/>
+			<Stack.Screen name="my-assignments/[id]" options={{ presentation: 'modal', ...mapHeaderOptions }} />
 			<Stack.Screen name="my-assignments/finish" options={{ presentation: 'modal' }} />
 			<Stack.Screen name="my-assignments/phone/[id]" options={{ presentation: 'modal' }} />
 			<Stack.Screen name="my-assignments/phone/finish" options={{ presentation: 'modal' }} />
@@ -42,7 +29,7 @@ export default function AdminLayout() {
 			<Stack.Screen name="maps/add" />
 			<Stack.Screen name="maps/options" options={{ presentation: 'modal' }} />
 			<Stack.Screen name="maps/group/[group_code]/index" />
-			<Stack.Screen name="maps/[id]/index" options={{ headerTransparent: true, headerStyle: { backgroundColor: 'transparent' } }} />
+			<Stack.Screen name="maps/[id]/index" options={mapHeaderOptions} />
 			<Stack.Screen name="maps/[id]/edit/index" />
 			<Stack.Screen name="export/index" />
 		</Stack>

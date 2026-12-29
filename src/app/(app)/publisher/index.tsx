@@ -1,3 +1,4 @@
+import Text from '@/components/text'
 import AssignmentItem from '@/components/assignment-item'
 import MapGroupItem from '@/components/map-group-item'
 import MyPhonesSection from '@/components/my-phones-section'
@@ -11,7 +12,7 @@ import { MapGroup } from '@/utils/group-maps'
 import { Redirect, Stack, useRouter } from 'expo-router'
 import { Map, UserCircle2 } from 'lucide-react-native'
 import { useEffect, useState } from 'react'
-import { FlatList, Pressable, RefreshControl, Text, View } from 'react-native'
+import { FlatList, Pressable, RefreshControl, View } from 'react-native'
 import Animated, { FadeInDown } from 'react-native-reanimated'
 
 const PublisherHome = () => {
@@ -43,7 +44,7 @@ const PublisherHome = () => {
 	return (
 		<Animated.View className="flex" entering={FadeInDown}>
 			<Stack.Screen options={{ title: 'Minhas designações', headerRight: HeaderRight }} />
-			<View className="flex h-full w-full bg-background py-3">
+			<View className="flex h-full w-full bg-background">
 				{loading && !grouped.length ? (
 					<FlatList
 						data={Array.from({ length: 8 }, (_, index) => index + 1)}
@@ -52,6 +53,7 @@ const PublisherHome = () => {
 					/>
 				) : (
 					<FlatList
+						contentContainerClassName="pt-2 pb-10"
 						data={grouped}
 						keyExtractor={(item) => item.group_code}
 						refreshControl={<RefreshControl onRefresh={mutate} refreshing={loading} />}
@@ -96,7 +98,7 @@ const PublisherHome = () => {
 							phones.length ? undefined : (
 								<View className="flex flex-col items-center justify-center gap-3 pt-8">
 									<Map size={48} color={colors.border} strokeWidth={1.5} />
-									<Text className="px-3 text-center font-regular text-foreground opacity-70">
+									<Text className="px-3 text-center font-regular text-foreground opacity-80">
 										Nenhuma designação até agora.{'\n'}Seus mapas serão exibidos aqui quando você receber uma
 										designação.
 									</Text>

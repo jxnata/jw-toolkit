@@ -1,5 +1,7 @@
+import Badge from '@/components/badge'
+import Text from '@/components/text'
 import { firstLetter } from '@/utils/first-letter'
-import { Pressable, Text, View } from 'react-native'
+import { Pressable, View } from 'react-native'
 
 interface ListItemProps {
 	id: string
@@ -14,23 +16,20 @@ interface ListItemProps {
 
 const ListItem = ({ id, name, onPress, label, count }: ListItemProps) => {
 	return (
-		<Pressable key={id} onPress={onPress} className="h-[65px] flex-row items-center rounded-lg bg-card px-4 py-2">
-			<View className="mr-2.5 flex h-[35px] w-[35px] items-center justify-center rounded-full bg-border">
-				<Text className="font-bold text-xl text-foreground">{firstLetter(name)}</Text>
+		<Pressable key={id} onPress={onPress} className="min-h-[65px] flex-row items-center gap-3 rounded-xl bg-card px-4 py-3">
+			<View className="size-10 items-center justify-center rounded-full bg-border">
+				<Text maxFontSizeMultiplier={1.2} className="font-bold text-lg text-foreground">
+					{firstLetter(name)}
+				</Text>
 			</View>
-			<View className="flex-1 flex-row items-center justify-between">
-				<View>
-					<Text className="font-semibold text-[15px] text-foreground">{name}</Text>
-					{label && (
-						<View className="mt-1 flex-row">
-							<View className={`${label.color} rounded-xl px-2 py-1`}>
-								<Text className="font-medium text-xs text-white">{label.text}</Text>
-							</View>
-						</View>
-					)}
+			{/* The count goes to the line below when it does not fit next to the name */}
+			<View className="flex-1 flex-row flex-wrap items-center justify-between gap-x-3 gap-y-1">
+				<View className="shrink gap-1">
+					<Text className="font-semibold text-foreground">{name}</Text>
+					{label && <Badge color={label.color}>{label.text}</Badge>}
 				</View>
 				{typeof count === 'number' && (
-					<Text className="font-medium text-sm text-foreground opacity-70">
+					<Text className="font-medium text-sm text-foreground opacity-80">
 						{count} {count === 1 ? 'mapa' : 'mapas'}
 					</Text>
 				)}

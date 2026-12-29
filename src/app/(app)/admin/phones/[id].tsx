@@ -1,7 +1,8 @@
+import Text from '@/components/text'
+import { AssignedBadge } from '@/components/badge'
 import Button from '@/components/button'
 import Dropdown from '@/components/dropdown'
 import { PhoneCallInfo } from '@/components/phone-item'
-import { MAP_STATUS_LABELS } from '@/constants/content'
 import usePhone from '@/hooks/use-phone'
 import usePublishers from '@/hooks/use-publishers'
 import { useThemedColors } from '@/hooks/use-themed-colors'
@@ -12,7 +13,7 @@ import { formatPhone } from '@/utils/phone-number'
 import { Stack, router, useLocalSearchParams } from 'expo-router'
 import { Pencil, Trash } from 'lucide-react-native'
 import { useState } from 'react'
-import { ActivityIndicator, Alert, ScrollView, Text, TouchableOpacity, View } from 'react-native'
+import { ActivityIndicator, Alert, ScrollView, TouchableOpacity, View } from 'react-native'
 
 const ViewPhone = () => {
 	const { id } = useLocalSearchParams<{ id: string }>()
@@ -92,24 +93,16 @@ const ViewPhone = () => {
 			{!phone ? (
 				<View className="flex-1 items-center justify-center">
 					{loading ? (
-						<ActivityIndicator size="large" color={colors.primary[600]} />
+						<ActivityIndicator size="large" color={colors.accent} />
 					) : (
-						<Text className="font-regular text-foreground opacity-70">Telefone não encontrado</Text>
+						<Text className="font-regular text-foreground opacity-80">Telefone não encontrado</Text>
 					)}
 				</View>
 			) : (
 				<ScrollView contentContainerClassName="px-4 pb-8 pt-4">
-					<View className="mb-3 flex-row items-start justify-between">
+					<View className="mb-3 gap-2">
+						<AssignedBadge assigned={!!phone.assigned} />
 						<Text className="font-bold text-2xl text-foreground">{formatPhone(phone.number)}</Text>
-						{phone.assigned ? (
-							<View className="rounded bg-primary-600 px-2 py-0.5">
-								<Text className="font-semibold text-xs text-white">{MAP_STATUS_LABELS.ASSIGNED}</Text>
-							</View>
-						) : (
-							<View className="rounded bg-success px-2 py-0.5">
-								<Text className="font-semibold text-xs text-white">{MAP_STATUS_LABELS.FREE}</Text>
-							</View>
-						)}
 					</View>
 
 					<View className="mb-3">

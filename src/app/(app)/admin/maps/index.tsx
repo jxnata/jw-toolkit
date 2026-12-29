@@ -1,4 +1,6 @@
+import Text from '@/components/text'
 import Dropdown from '@/components/dropdown'
+import FilterChip from '@/components/filter-chip'
 import Input from '@/components/input'
 import MapGroupItem from '@/components/map-group-item'
 import MapItem from '@/components/map-item'
@@ -11,7 +13,7 @@ import { toHex } from '@/utils/to-hex'
 import { Stack, useRouter } from 'expo-router'
 import { FilterIcon, ListChecks, PinIcon, PlusCircle, Search, SearchX, Settings2 } from 'lucide-react-native'
 import { useState } from 'react'
-import { ActivityIndicator, Alert, FlatList, Text, TouchableOpacity, View } from 'react-native'
+import { ActivityIndicator, Alert, FlatList, TouchableOpacity, View } from 'react-native'
 import Animated, { FadeIn, FadeOut } from 'react-native-reanimated'
 import { useDebounce } from 'use-debounce'
 
@@ -86,6 +88,7 @@ const Maps = () => {
 		selectionMode ? (
 			<TouchableOpacity onPress={handleGroup} className="mx-2" disabled={selectedIds.length < 2}>
 				<Text
+					maxFontSizeMultiplier={1.2}
 					className="font-semibold text-base"
 					style={{ color: selectedIds.length >= 2 ? colors.foreground : colors.foreground + '40' }}>
 					Agrupar
@@ -108,7 +111,7 @@ const Maps = () => {
 	const HeaderLeft = () =>
 		selectionMode ? (
 			<TouchableOpacity onPress={exitSelectionMode} className="mx-2">
-				<Text className="font-semibold text-base" style={{ color: colors.foreground }}>
+				<Text maxFontSizeMultiplier={1.2} className="font-semibold text-base" style={{ color: colors.foreground }}>
 					Cancelar
 				</Text>
 			</TouchableOpacity>
@@ -126,6 +129,53 @@ const Maps = () => {
 		}
 	}
 
+	// Scrolls with the list: with big fonts the filters would take half of the screen
+	const listHeader = (
+		<>
+			{!selectionMode ? (
+				// Wraps to as many lines as the font size needs
+				<View className="flex-row flex-wrap gap-2 px-4 pb-3 pt-2">
+					<Dropdown
+						label="Status"
+						placeholder="Todos"
+						options={statusList}
+						selectedValue={status}
+						onValueChange={setStatus}
+						TriggerComponent={<FilterChip icon={FilterIcon}>{selectedStatus}</FilterChip>}
+					/>
+					<Dropdown
+						label="Cidade"
+						placeholder="Cidade"
+						options={citiesList}
+						selectedValue={effectiveSearchCity}
+						onValueChange={filterCity}
+						TriggerComponent={<FilterChip icon={PinIcon}>{selectedCity}</FilterChip>}
+					/>
+					<TouchableOpacity onPress={toggleFilter} accessibilityRole="button">
+						<FilterChip icon={showFilter ? SearchX : Search}>{showFilter ? 'Fechar' : 'Buscar'}</FilterChip>
+					</TouchableOpacity>
+				</View>
+			) : (
+				<Text className="px-4 pb-3 pt-2 font-bold text-accent">Selecione os mapas para agrupar:</Text>
+			)}
+			{showFilter && !selectionMode && (
+				<Animated.View entering={FadeIn} exiting={FadeOut} className="flex-row items-center gap-3 px-4">
+					<View className="flex-1">
+						<Input
+							autoCorrect={false}
+							placeholder="Buscar por nome ou bairro"
+							onChangeText={setSearchInput}
+							value={searchInput}
+							clearButtonMode="always"
+							returnKeyType="search"
+						/>
+					</View>
+					{searching && <ActivityIndicator size="small" className="mb-3" color={colors.accent} />}
+				</Animated.View>
+			)}
+		</>
+	)
+
 	return (
 		<View className="flex-1">
 			<Stack.Screen
@@ -136,71 +186,15 @@ const Maps = () => {
 				}}
 			/>
 			<View className="h-full w-full bg-background">
-				{!selectionMode ? (
-					<View className="flex-row items-center justify-between px-4 py-2">
-						<View className="flex-row gap-4">
-							<Dropdown
-								placeholder="Todos"
-								options={statusList}
-								selectedValue={status}
-								onValueChange={setStatus}
-								TriggerComponent={
-									<View className="flex-row items-center gap-1">
-										<FilterIcon size={16} color={colors.primary[600]} fill={colors.primary[600]} />
-										<Text className="font-bold text-lg text-primary underline">{selectedStatus}</Text>
-									</View>
-								}
-							/>
-							<Dropdown
-								placeholder="Cidade"
-								options={citiesList}
-								selectedValue={effectiveSearchCity}
-								onValueChange={filterCity}
-								TriggerComponent={
-									<View className="flex-row items-center gap-1">
-										<PinIcon size={16} color={colors.primary[600]} fill={colors.primary[600]} />
-										<Text className="font-bold text-lg text-primary underline">{selectedCity}</Text>
-									</View>
-								}
-							/>
-						</View>
-						<TouchableOpacity onPress={toggleFilter} className="mb-2 flex-row items-center gap-1">
-							{showFilter ? (
-								<SearchX size={16} color={colors.primary[600]} />
-							) : (
-								<Search size={16} color={colors.primary[600]} />
-							)}
-							<Text className="font-bold text-lg text-primary underline">{showFilter ? 'Fechar' : 'Buscar'}</Text>
-						</TouchableOpacity>
-					</View>
-				) : (
-					<View className="flex-row items-center justify-between px-4 py-2">
-						<Text className="font-bold text-lg text-primary">Selecione os mapas para agrupar:</Text>
-					</View>
-				)}
-				{showFilter && !selectionMode && (
-					<Animated.View entering={FadeIn} exiting={FadeOut} className="flex-row items-center gap-3 px-4">
-						<View className="flex-1">
-							<Input
-								autoCorrect={false}
-								placeholder="Buscar por nome ou bairro"
-								onChangeText={setSearchInput}
-								value={searchInput}
-								clearButtonMode="always"
-								returnKeyType="search"
-							/>
-						</View>
-						{searching && <ActivityIndicator size="small" className='mb-3' color={colors.primary[600]} />}
-					</Animated.View>
-				)}
-
 				<View className="flex-1">
 					<FlatList
+						ListHeaderComponent={listHeader}
 						ListFooterComponent={<View className="h-14" />}
 						data={grouped}
 						keyExtractor={(item) => item.group_code}
 						showsVerticalScrollIndicator={false}
 						keyboardDismissMode="none"
+						keyboardShouldPersistTaps="handled"
 						ListEmptyComponent={
 							<View className="flex-1 items-center justify-center py-8">
 								<Text className="font-regular text-foreground opacity-80">Nenhum mapa encontrado</Text>

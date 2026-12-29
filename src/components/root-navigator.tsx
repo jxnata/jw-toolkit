@@ -56,7 +56,7 @@ function RootNavigator() {
 		...(scheme === 'dark' ? DarkTheme : DefaultTheme),
 		colors: {
 			...(scheme === 'dark' ? DarkTheme.colors : DefaultTheme.colors),
-			primary: colors.primary[600],
+			primary: colors.accent,
 			background: colors.background,
 			card: colors.card,
 			text: colors.foreground,

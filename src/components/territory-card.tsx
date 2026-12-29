@@ -1,0 +1,55 @@
+import Text from '@/components/text'
+import { formatDate } from '@/utils/date-format'
+import { firstName } from '@/utils/first-name'
+import { formatVisitResult } from '@/utils/format-visit-result'
+import { TouchableOpacity, View } from 'react-native'
+
+type TerritoryCardProps = {
+	// Status, tag and distance: wrap to the next line when they do not fit
+	badges: React.ReactNode
+	distance?: string
+	leading?: React.ReactNode
+	onPress?: () => void
+	children: React.ReactNode
+}
+
+/** List card shared by maps, groups and phones. Everything is stacked, so any font size fits. */
+export const TerritoryCard = ({ badges, distance, leading, onPress, children }: TerritoryCardProps) => (
+	<TouchableOpacity activeOpacity={0.8} onPress={onPress} className="mx-4 mb-3 flex-row items-center gap-3 rounded-2xl bg-card p-4">
+		{leading}
+		<View className="flex-1 gap-1">
+			<View className="mb-1 flex-row flex-wrap items-center gap-2">
+				{badges}
+				{!!distance && <Text className="ml-auto font-bold text-sm text-foreground">{distance}</Text>}
+			</View>
+			{children}
+		</View>
+	</TouchableOpacity>
+)
+
+export const AssignedTo = ({ name }: { name: string }) => (
+	<Text className="font-medium text-sm text-foreground">
+		Designado para: <Text className="font-bold text-sm text-accent">{name}</Text>
+	</Text>
+)
+
+type VisitInfoProps = {
+	visit: { visited?: string | number | null; visited_by?: string | null; found?: boolean | null; found_info?: string | null }
+}
+
+export const VisitInfo = ({ visit }: VisitInfoProps) => {
+	if (!visit.visited) return <Text className="font-medium text-sm text-foreground opacity-80">Ainda não visitado</Text>
+
+	const found = !!visit.found
+
+	return (
+		<View>
+			<Text className="font-medium text-sm text-foreground opacity-80">
+				Visitado {visit.visited_by ? `por ${firstName(visit.visited_by)} ` : ''}em {formatDate(visit.visited)}
+			</Text>
+			<Text className={`font-bold text-sm ${found ? 'text-positive' : 'text-accent'}`}>
+				{formatVisitResult(found, visit.found_info)}
+			</Text>
+		</View>
+	)
+}

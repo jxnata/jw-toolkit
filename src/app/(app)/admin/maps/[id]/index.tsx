@@ -1,7 +1,11 @@
+import Text from '@/components/text'
+import { AssignedBadge, TagBadge } from '@/components/badge'
 import Button from '@/components/button'
 import Dropdown from '@/components/dropdown'
+import MapPanel from '@/components/map-panel'
 import PersonalAnnotation from '@/components/personal-annotation'
-import { MAP_STATUS_LABELS, STATUS_NAME } from '@/constants/content'
+import { VisitInfo } from '@/components/territory-card'
+import TerritoryMap from '@/components/territory-map'
 import { useSession } from '@/contexts/session-provider'
 import useGroupMaps from '@/hooks/use-group-maps'
 import useMap from '@/hooks/use-map'
@@ -12,24 +16,15 @@ import { AddAssignmentReq } from '@/interfaces/api/assignments'
 import { error, success } from '@/messages/add'
 import { error as removeError, success as removeSuccess } from '@/messages/delete'
 import { mapsService } from '@/services/instantdb'
-import { formatDate } from '@/utils/date-format'
-import { formatVisitResult } from '@/utils/format-visit-result'
-import { firstName } from '@/utils/first-name'
-import { getBadgeColor } from '@/utils/get-badge-color'
-import { getMapRegion } from '@/utils/get-map-region'
-import { getMarkerCoordinate } from '@/utils/get-marker-coordinate'
 import { buildMapPdfHtml, mapPdfFileName } from '@/utils/map-pdf'
 import { Stack, router, useLocalSearchParams } from 'expo-router'
 import * as Sharing from 'expo-sharing'
 import { FileDown, Pencil, Trash } from 'lucide-react-native'
 import { useEffect, useState } from 'react'
 import { Controller, SubmitHandler, useForm } from 'react-hook-form'
-import { ActivityIndicator, Alert, Dimensions, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native'
+import { ActivityIndicator, Alert, TouchableOpacity, View } from 'react-native'
 import { generatePDF } from 'react-native-html-to-pdf'
-import MapView, { Marker } from 'react-native-maps'
 import Toast from 'react-native-toast-message'
-
-const screenHeight = Dimensions.get('window').height
 
 const ViewMap = () => {
 	const { data } = useLocalSearchParams()
@@ -42,8 +37,6 @@ const ViewMap = () => {
 	const [exporting, setExporting] = useState(false)
 
 	const publisherList = publishers.map((p) => ({ label: p.name, value: p.id }))
-	const region = getMapRegion(map ? [map.lat, map.lng] : [0, 0])
-	const marker = getMarkerCoordinate(map ? [map.lat, map.lng] : [0, 0])
 
 	const { control, formState, handleSubmit, reset } = useForm<AddAssignmentReq>({
 		defaultValues: { assigned: typeof params.assigned === 'object' ? params.assigned!.id : params.assigned },
@@ -55,8 +48,6 @@ const ViewMap = () => {
 			reset({ assigned: assignedId })
 		}
 	}, [map, reset])
-
-	const found = !!(map?.visited && map.found)
 
 	const removeAssignment = async () => {
 		try {
@@ -189,136 +180,77 @@ const ViewMap = () => {
 			<Stack.Screen options={{ title: map ? map.name : '', headerRight: HeaderRight }} />
 
 			{!!map && (
-				<MapView
-					style={StyleSheet.absoluteFill}
-					initialRegion={{
-						latitude: region.latitude - 0.003,
-						longitude: region.longitude,
-						latitudeDelta: 0.01,
-						longitudeDelta: 0.01,
-					}}>
-					<Marker
-						coordinate={{
-							latitude: marker.latitude,
-							longitude: marker.longitude,
-						}}
-						title={map.name}
-					/>
-				</MapView>
-			)}
+				<>
+					<TerritoryMap map={{ lat: map.lat, lng: map.lng, name: map.name }} />
 
-			<View className="absolute bottom-0 left-0 right-0 rounded-t-3xl bg-card" style={{ maxHeight: screenHeight * 0.6 }}>
-				<ScrollView showsVerticalScrollIndicator={false} contentContainerClassName="px-4 pb-8 pt-4">
-					{!!map && (
-						<>
-							{/* Header: name, city, status badge */}
-							<View className="mb-3 flex-row items-start justify-between">
-								<View className="flex-1 pr-2">
-									<Text className="font-bold text-lg text-foreground">
-										{map.city?.name} - {map.name}
-									</Text>
-									{!!map.address && (
-										<Text className="mt-0.5 font-regular text-sm text-foreground opacity-70">{map.address}</Text>
-									)}
-									{!!map.district && (
-										<Text className="mt-0.5 font-regular text-sm text-foreground opacity-70">{map.district}</Text>
-									)}
-								</View>
-								<View className="flex-col items-end gap-1">
-									{map.assigned ? (
-										<View className="rounded bg-primary-600 px-2 py-0.5">
-											<Text className="font-semibold text-xs text-white">{MAP_STATUS_LABELS.ASSIGNED}</Text>
-										</View>
-									) : (
-										<View className="rounded bg-success px-2 py-0.5">
-											<Text className="font-semibold text-xs text-white">{MAP_STATUS_LABELS.FREE}</Text>
-										</View>
-									)}
-									{!!map.tag && (
-										<View className={`${getBadgeColor(map.tag)} rounded px-2 py-0.5`}>
-											<Text className="font-semibold text-xs text-white">
-												{STATUS_NAME[map.tag as keyof typeof STATUS_NAME]}
-											</Text>
-										</View>
-									)}
-								</View>
+					<MapPanel>
+						{/* Status, then everything known about the map, one item per line */}
+						<View className="mb-4 gap-1">
+							<View className="mb-1 flex-row flex-wrap gap-2">
+								<AssignedBadge assigned={!!map.assigned} />
+								{!!map.tag && <TagBadge tag={map.tag} />}
 							</View>
-
-							{/* Visit info */}
-							{!!map.visited ? (
-								<View className="mb-3">
-									<Text className="font-regular text-sm text-foreground opacity-70">
-										Visitado {map.visited_by ? `por ${firstName(map.visited_by)} ` : ''}em {formatDate(map.visited)}
-									</Text>
-									<Text className={`font-semibold text-xs ${found ? 'text-success' : 'text-primary-600'}`}>
-										{formatVisitResult(found, map.found_info)}
-									</Text>
-								</View>
-							) : (
-								<Text className="mb-3 font-regular text-sm text-foreground opacity-70">Ainda não visitado</Text>
-							)}
-
-							{/* Extra details */}
-							{!!map.details && <Text className="mb-3 font-regular text-sm text-foreground opacity-70">{map.details}</Text>}
-
-							{/* Group info */}
+							<Text className="font-bold text-lg text-foreground">
+								{map.city?.name} - {map.name}
+							</Text>
+							{!!map.address && <Text className="font-medium text-foreground">{map.address}</Text>}
+							{!!map.district && <Text className="font-medium text-foreground">{map.district}</Text>}
+							<VisitInfo visit={map} />
+							{!!map.details && <Text className="font-medium text-foreground">{map.details}</Text>}
 							{!!map.group_code && (
-								<Text className="mb-3 font-medium text-sm text-foreground">
+								<Text className="font-semibold text-sm text-foreground">
 									Grupo {map.group_code.toUpperCase()} · {groupMaps.length} mapas serão designados
 								</Text>
 							)}
+						</View>
 
-							{/* Personal annotation */}
-							<PersonalAnnotation map={map} />
+						{/* Personal annotation */}
+						<PersonalAnnotation map={map} />
 
-							{/* Assignment */}
-							<View className="mt-1">
-								{map.assigned ? (
-									<>
-										<Text className="py-2 font-medium text-foreground">Designado para:</Text>
-										<View className="mb-3 rounded-xl bg-background px-4 py-3">
-											<Text className="font-semibold text-foreground">{map.assigned.name}</Text>
-										</View>
-										<Button variant="danger" onPress={showRemoveAlert}>
-											Remover Designação
-										</Button>
-									</>
-								) : (
-									<>
-										<Text className="py-2 font-medium text-foreground">Designar para:</Text>
-										<Controller
-											control={control}
-											name="assigned"
-											render={({ field: { onChange, value } }) => (
-												<Dropdown
-													placeholder="Selecione um publicador..."
-													options={publisherList}
-													selectedValue={value}
-													onValueChange={onChange}
-													disabled={map.tag === 'nao-visitar'}
-												/>
-											)}
-										/>
-										{map.tag === 'nao-visitar' && (
-											<Text className="py-2 font-medium text-danger-500">
-												Não é possível designar esse mapa pois está marcado como &quot;não visitar&quot;.
-											</Text>
+						{/* Assignment */}
+						<View className="mt-1">
+							{map.assigned ? (
+								<>
+									<Text className="py-2 font-medium text-foreground">Designado para:</Text>
+									<View className="mb-3 rounded-xl bg-card px-4 py-3">
+										<Text className="font-semibold text-foreground">{map.assigned.name}</Text>
+									</View>
+									<Button variant="danger" onPress={showRemoveAlert}>
+										Remover Designação
+									</Button>
+								</>
+							) : (
+								<>
+									<Text className="py-2 font-medium text-foreground">Designar para:</Text>
+									<Controller
+										control={control}
+										name="assigned"
+										render={({ field: { onChange, value } }) => (
+											<Dropdown
+												placeholder="Selecione um publicador..."
+												options={publisherList}
+												selectedValue={value}
+												onValueChange={onChange}
+												disabled={map.tag === 'nao-visitar'}
+											/>
 										)}
-										<View className="mt-2">
-											<Button
-												disabled={!formState.isValid}
-												loading={formState.isSubmitting}
-												onPress={handleSubmit(save)}>
-												Salvar designação
-											</Button>
-										</View>
-									</>
-								)}
-							</View>
-						</>
-					)}
-				</ScrollView>
-			</View>
+									/>
+									{map.tag === 'nao-visitar' && (
+										<Text className="py-2 font-medium text-negative">
+											Não é possível designar esse mapa pois está marcado como &quot;não visitar&quot;.
+										</Text>
+									)}
+									<View className="mt-2">
+										<Button disabled={!formState.isValid} loading={formState.isSubmitting} onPress={handleSubmit(save)}>
+											Salvar designação
+										</Button>
+									</View>
+								</>
+							)}
+						</View>
+					</MapPanel>
+				</>
+			)}
 		</View>
 	)
 }

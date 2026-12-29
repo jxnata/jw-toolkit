@@ -6,7 +6,7 @@ export function Loading() {
 
 	return (
 		<View className="flex-1 items-center justify-center">
-			<ActivityIndicator size="large" color={colors.primary[500]} />
+			<ActivityIndicator size="large" color={colors.accent} />
 		</View>
 	)
 }

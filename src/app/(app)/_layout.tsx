@@ -2,24 +2,14 @@ import { Loading } from '@/components/loading'
 import LocationRequest from '@/components/location-request'
 import { useSession } from '@/contexts/session-provider'
 import { useLocation } from '@/hooks/use-location'
-import { useThemedColors } from '@/hooks/use-themed-colors'
-import { NativeStackNavigationOptions, Stack } from 'expo-router'
+import { useStackOptions } from '@/hooks/use-stack-options'
+import { Stack } from 'expo-router'
 import { View } from 'react-native'
 
 export default function Layout() {
 	const { congregation, current, type, pending } = useSession()
 	const { hasPermission, permissionChecked } = useLocation()
-	const { colors } = useThemedColors()
-
-	const screenOptions: NativeStackNavigationOptions = {
-		headerStyle: { backgroundColor: colors.background },
-		headerShadowVisible: false,
-		headerTintColor: colors.foreground,
-		headerTitleStyle: { fontFamily: 'urbanist-bold' },
-		headerBackButtonDisplayMode: 'generic',
-		headerTitleAlign: 'center',
-		contentStyle: { backgroundColor: colors.background },
-	}
+	const screenOptions = useStackOptions()
 
 	if (!current || !permissionChecked) return <Loading />
 

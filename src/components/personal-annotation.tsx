@@ -1,11 +1,13 @@
+import Text from '@/components/text'
 import { useSession } from '@/contexts/session-provider'
 import { usePersonalAnnotations } from '@/hooks/use-personal-annotations'
 import { useThemedColors } from '@/hooks/use-themed-colors'
 import { Map } from '@/interfaces'
 import { MessageCirclePlus, Save, Trash } from 'lucide-react-native'
 import { useState } from 'react'
-import { Alert, KeyboardAvoidingView, Platform, ScrollView, Text, TouchableOpacity, View } from 'react-native'
+import { Alert, KeyboardAvoidingView, Platform, ScrollView, TouchableOpacity, View } from 'react-native'
 import Button from './button'
+import ButtonRow from './button-row'
 import Input from './input'
 import SheetModal from './sheet-modal'
 
@@ -55,13 +57,13 @@ const PersonalAnnotation = ({ map }: PersonalAnnotationProps) => {
 		<>
 			{hasAnnotation ? (
 				<View className="my-4 rounded-xl border border-dashed border-border bg-card p-4">
-					<View className="mb-2 flex-row items-start justify-between">
-						<Text className="mb-2 font-semibold text-foreground">Anotação Pessoal</Text>
-						<TouchableOpacity onPress={() => setShowModal(true)}>
-							<Text className="font-medium text-sm text-primary">Editar</Text>
+					<View className="mb-1 flex-row flex-wrap items-center justify-between gap-x-4">
+						<Text className="font-semibold text-foreground">Anotação Pessoal</Text>
+						<TouchableOpacity hitSlop={12} onPress={() => setShowModal(true)}>
+							<Text className="font-bold text-accent">Editar</Text>
 						</TouchableOpacity>
 					</View>
-					<Text className="font-regular leading-relaxed text-foreground">{annotation}</Text>
+					<Text className="font-medium text-foreground">{annotation}</Text>
 				</View>
 			) : (
 				<View className="my-4">
@@ -70,7 +72,7 @@ const PersonalAnnotation = ({ map }: PersonalAnnotationProps) => {
 						onPress={() => setShowModal(true)}
 						className="flex-row items-center justify-center gap-2 rounded-xl border border-dashed border-border bg-card p-4">
 						<MessageCirclePlus size={20} color={colors.foreground} />
-						<Text className="font-medium text-foreground">Adicionar anotação pessoal</Text>
+						<Text className="shrink text-center font-semibold text-foreground">Adicionar anotação pessoal</Text>
 					</TouchableOpacity>
 				</View>
 			)}
@@ -83,8 +85,8 @@ const PersonalAnnotation = ({ map }: PersonalAnnotationProps) => {
 					keyboardVerticalOffset={Platform.OS === 'ios' ? 50 : 0}
 					className="flex-1"
 					behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
-					<ScrollView className="flex-1" contentContainerClassName="flex-1">
-						<View className="flex-1 p-6">
+					<ScrollView className="flex-1" contentContainerClassName="grow" keyboardShouldPersistTaps="handled">
+						<View className="grow p-6">
 							<Text className="mb-6 font-regular text-foreground">
 								Adicione notas pessoais sobre este mapa que possam ajudá-lo no trabalho de campo.
 							</Text>
@@ -97,23 +99,21 @@ const PersonalAnnotation = ({ map }: PersonalAnnotationProps) => {
 								value={annotationText}
 								onChangeText={setAnnotationText}
 								placeholder="Ex: Rua muito movimentada de manhã, melhor visitar à tarde. Cachorro no portão da casa verde."
-								className="min-h-[100px]"
+								className="min-h-[140px]"
 							/>
 						</View>
 
-						<View className="flex-row gap-3 border-t border-card p-6">
-							{hasAnnotation && (
-								<Button
-									variant="danger"
-									className="flex-1"
-									onPress={showDeleteAlert}
-									left={<Trash size={20} color={colors.danger[600]} />}>
-									Excluir
+						<View className="border-t border-border p-6">
+							<ButtonRow>
+								{hasAnnotation && (
+									<Button variant="danger" onPress={showDeleteAlert} left={<Trash size={20} color={colors.negative} />}>
+										Excluir
+									</Button>
+								)}
+								<Button onPress={handleSaveAnnotation} left={<Save size={20} color="white" />}>
+									{hasAnnotation ? 'Salvar' : 'Adicionar'}
 								</Button>
-							)}
-							<Button className="flex-1" onPress={handleSaveAnnotation} left={<Save size={20} color="white" />}>
-								{hasAnnotation ? 'Salvar' : 'Adicionar'}
-							</Button>
+							</ButtonRow>
 						</View>
 					</ScrollView>
 				</KeyboardAvoidingView>

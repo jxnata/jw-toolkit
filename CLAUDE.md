@@ -71,6 +71,8 @@ UI Pages/Components
 
 - **Filenames**: always kebab-case (`map-details.tsx`, `use-assignment.ts`)
 - **Styling**: always use NativeWind `className` prop — no inline styles
+- **Text**: always use `@/components/text`, never `Text` from react-native — it limits how much text grows with the system font size
+- **Large fonts**: no fixed heights around text (use `min-h-*`), let rows wrap or stack (`ButtonRow`, `useFontScale()`), and check screens at 200% font size
 - **Dynamic colors**: use `useThemedColors()` hook when `className` is insufficient
 
 ### Design System

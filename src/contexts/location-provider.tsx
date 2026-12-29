@@ -24,6 +24,21 @@ interface LocationProviderProps {
 	children: React.ReactNode
 }
 
+// Android offers to turn on Google's location accuracy in a dialog. Closing it makes the app active again,
+// which syncs the location: only an explicit request may open it, otherwise refusing would reopen it forever.
+const getPosition = async (mayShowUserSettingsDialog: boolean) => {
+	const options = { accuracy: LocationAccuracy.High }
+
+	try {
+		return await getCurrentPositionAsync({ ...options, mayShowUserSettingsDialog })
+	} catch (err) {
+		if ((err as { code?: string }).code !== 'ERR_LOCATION_SETTINGS_UNSATISFIED') throw err
+
+		// Refused: the GPS alone still works
+		return getCurrentPositionAsync({ ...options, mayShowUserSettingsDialog: false })
+	}
+}
+
 export const LocationProvider = ({ children }: LocationProviderProps) => {
 	const [location, setLocation] = useState<LocationObjectCoords | null>(null)
 	const [isLoading, setIsLoading] = useState(false)
@@ -53,9 +68,7 @@ export const LocationProvider = ({ children }: LocationProviderProps) => {
 
 			setIsLoading(true)
 
-			const { coords } = await getCurrentPositionAsync({
-				accuracy: LocationAccuracy.High,
-			})
+			const { coords } = await getPosition(ask)
 
 			hasLocation.current = true
 			setLocation(coords)

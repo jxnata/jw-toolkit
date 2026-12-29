@@ -1,3 +1,5 @@
+import FormScreen from '@/components/form-screen'
+import Text from '@/components/text'
 import Button from '@/components/button'
 import Input from '@/components/input'
 import { useSession } from '@/contexts/session-provider'
@@ -10,7 +12,7 @@ import { Stack, router, useLocalSearchParams } from 'expo-router'
 import { Save } from 'lucide-react-native'
 import { useEffect } from 'react'
 import { Controller, SubmitHandler, useForm } from 'react-hook-form'
-import { ActivityIndicator, Alert, KeyboardAvoidingView, Platform, Text, View } from 'react-native'
+import { ActivityIndicator, Alert, View } from 'react-native'
 
 type EditPhoneForm = {
 	number: string
@@ -52,18 +54,18 @@ const EditPhone = () => {
 	}
 
 	return (
-		<KeyboardAvoidingView className="flex-1" behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
+		<FormScreen>
 			<Stack.Screen options={{ title: 'Editar telefone' }} />
 			{!phone ? (
-				<View className="flex-1 items-center justify-center bg-background">
+				<View className="items-center justify-center py-8">
 					{loading ? (
-						<ActivityIndicator size="large" color={colors.primary[600]} />
+						<ActivityIndicator size="large" color={colors.accent} />
 					) : (
-						<Text className="font-regular text-foreground opacity-70">Telefone não encontrado</Text>
+						<Text className="font-regular text-foreground opacity-80">Telefone não encontrado</Text>
 					)}
 				</View>
 			) : (
-				<View className="flex h-full w-full bg-background px-4 py-2">
+				<>
 					<Controller
 						control={control}
 						rules={{ required: true, validate: isValidPhone }}
@@ -88,9 +90,9 @@ const EditPhone = () => {
 						left={<Save size={16} color="#ffffff" />}>
 						Salvar
 					</Button>
-				</View>
+				</>
 			)}
-		</KeyboardAvoidingView>
+		</FormScreen>
 	)
 }
 

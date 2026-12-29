@@ -1,9 +1,10 @@
+import Text from '@/components/text'
 import Button from '@/components/button'
 import { useSession } from '@/contexts/session-provider'
 import { storage } from '@/database/index'
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router'
 import { useState } from 'react'
-import { ScrollView, Text, View } from 'react-native'
+import { ScrollView, View } from 'react-native'
 import Animated, { FadeInDown } from 'react-native-reanimated'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
@@ -119,7 +120,7 @@ const PrivacyPolicy = () => {
 			</ScrollView>
 
 			{!noButtons && (
-				<View className="gap-3 border-t border-border p-4" style={{ paddingBottom: insets.bottom + 16 }}>
+				<View className="gap-2 border-t border-border px-4 pt-3" style={{ paddingBottom: insets.bottom + 16 }}>
 					<Button onPress={handleAccept} loading={loading} variant="primary">
 						Aceitar
 					</Button>
