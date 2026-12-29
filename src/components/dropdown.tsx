@@ -1,14 +1,34 @@
+import Text from '@/components/text'
+import { useFontScale } from '@/hooks/use-font-scale'
 import { useThemedColors } from '@/hooks/use-themed-colors'
-import { CheckCircle, ChevronDown, Circle, RefreshCcw, X } from 'lucide-react-native'
+import { CheckCircle, ChevronDown, Circle, LucideIcon, RefreshCcw, X } from 'lucide-react-native'
 import React, { useState } from 'react'
-import { ActivityIndicator, Dimensions, FlatList, Modal, Pressable, Text, TouchableOpacity, View } from 'react-native'
-import { SafeAreaView } from 'react-native-safe-area-context'
+import { ActivityIndicator, FlatList, Modal, Pressable, TouchableOpacity, useWindowDimensions, View } from 'react-native'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
-const { height } = Dimensions.get('window')
+type Option = {
+	label: string
+	value: string
+	// Shown in white over the background color class
+	icon?: LucideIcon
+	color?: string
+}
+
+const OptionBadge = ({ icon: Icon, color = 'bg-stone-500' }: Option) => {
+	const { scaled } = useFontScale()
+
+	if (!Icon) return null
+
+	return (
+		<View className={`rounded-full p-2 ${color}`}>
+			<Icon size={scaled(18)} strokeWidth={2.5} color="white" />
+		</View>
+	)
+}
 
 type Props = {
 	selectedValue: string | undefined
-	options: { label: string; value: string }[]
+	options: Option[]
 	label?: string
 	placeholder: string
 	disabled?: boolean
@@ -32,6 +52,9 @@ const Dropdown = ({
 	const [open, setOpen] = useState(false)
 	const [isRefreshing, setIsRefreshing] = useState(false)
 	const { colors } = useThemedColors()
+	const { large, scaled } = useFontScale()
+	const { height } = useWindowDimensions()
+	const insets = useSafeAreaInsets()
 
 	const toggle = () => {
 		setOpen((old) => !old)
@@ -52,11 +75,12 @@ const Dropdown = ({
 		setTimeout(toggle, 100)
 	}
 
-	const selectedLabel = selectedValue && options?.length ? options.find((o) => o.value === selectedValue)?.label : undefined
+	const selected = selectedValue && options?.length ? options.find((o) => o.value === selectedValue) : undefined
+	const selectedLabel = selected?.label
 
 	return (
-		<View className="mb-2.5">
-			{!!label && <Text className="mb-1 ml-1 font-medium text-sm text-foreground opacity-70">{label}</Text>}
+		<View className={TriggerComponent ? 'max-w-full' : 'mb-3'}>
+			{!!label && !TriggerComponent && <Text className="mb-2 font-semibold text-foreground">{label}</Text>}
 			{!!TriggerComponent ? (
 				<Pressable
 					onPress={toggle}
@@ -73,63 +97,62 @@ const Dropdown = ({
 					accessibilityLabel={`${label || 'Dropdown'}: ${selectedLabel || placeholder}`}
 					accessibilityRole="button"
 					accessibilityState={{ selected: selectedValue !== undefined }}
-					className={`w-full flex-row items-center justify-between rounded-xl border border-border bg-card px-4 py-4 ${disabled ? 'opacity-50' : ''}`}>
-					<Text className="font-medium text-foreground">{selectedLabel || placeholder}</Text>
-					<ChevronDown size={16} color={colors.foreground + '80'} />
+					className={`min-h-[54px] w-full flex-row items-center justify-between gap-2 rounded-xl border border-border bg-card px-4 py-3 ${disabled ? 'opacity-50' : ''}`}>
+					{selected && <OptionBadge {...selected} />}
+					<Text className="flex-1 font-medium text-foreground">{selectedLabel || placeholder}</Text>
+					<ChevronDown size={scaled(20)} color={colors.foreground} />
 				</Pressable>
 			)}
 
 			<Modal animationType="fade" transparent visible={open} onRequestClose={toggle}>
-				<View className="flex h-full w-full justify-end" style={{ backgroundColor: colors.background + '90' }}>
-					<SafeAreaView className="flex w-full items-center rounded-[10px] bg-card" style={{ maxHeight: height * 0.6 }}>
-						{!!onRefresh && (
-							<TouchableOpacity
-								onPress={handleRefresh}
-								disabled={isRefreshing}
-								className="border-success-DEFAULT absolute -top-[45px] left-2.5 z-10 rounded-lg border bg-card p-2">
-								{isRefreshing ? (
-									<ActivityIndicator size="small" color={colors.primary[600]} />
-								) : (
-									<RefreshCcw size={20} color={colors.foreground + '80'} />
-								)}
+				<View className="flex-1 justify-end">
+					<Pressable className="absolute inset-0 bg-black/60" onPress={toggle} accessibilityLabel="Fechar" />
+					<View className="rounded-t-3xl bg-card" style={{ maxHeight: height * (large ? 0.8 : 0.6) }}>
+						<View className="flex-row items-center gap-1 border-b border-border py-2 pl-5 pr-2">
+							<Text className="flex-1 font-bold text-foreground">{label || placeholder}</Text>
+							{!!onRefresh && (
+								<TouchableOpacity
+									onPress={handleRefresh}
+									disabled={isRefreshing}
+									accessibilityLabel="Atualizar"
+									className="size-14 items-center justify-center">
+									{isRefreshing ? (
+										<ActivityIndicator size="small" color={colors.accent} />
+									) : (
+										<RefreshCcw size={22} color={colors.foreground} />
+									)}
+								</TouchableOpacity>
+							)}
+							<TouchableOpacity onPress={toggle} accessibilityLabel="Fechar" className="size-14 items-center justify-center">
+								<X size={24} color={colors.foreground} />
 							</TouchableOpacity>
-						)}
-
-						<TouchableOpacity
-							onPress={toggle}
-							className="absolute -top-[45px] right-2.5 z-10 rounded-lg border border-danger-500 bg-card p-2">
-							<X size={20} color={colors.foreground + '80'} />
-						</TouchableOpacity>
+						</View>
 
 						<FlatList
-							className="w-full p-2"
+							className="shrink grow-0"
+							contentContainerClassName="gap-2 p-3"
+							contentContainerStyle={{ paddingBottom: insets.bottom + 16 }}
 							data={options}
-							renderItem={({ item, index }) => (
+							renderItem={({ item }) => (
 								<Pressable
 									onPress={() => onPress(item)}
-									className="mt-[5px] flex-row items-center gap-2.5 rounded-xl px-4 py-4"
-									style={{ backgroundColor: colors.background + '70' }}
+									className="min-h-[54px] flex-row items-center gap-3 rounded-xl bg-background px-4 py-3"
 									accessibilityLabel={item.label}
 									accessibilityRole="button"
 									accessibilityState={{ selected: item.value === selectedValue }}>
 									{item.value === selectedValue ? (
-										<CheckCircle size={20} color={colors.foreground + '80'} />
+										<CheckCircle size={scaled(22)} color={colors.accent} />
 									) : (
-										<Circle size={20} color={colors.foreground + '80'} />
+										<Circle size={scaled(22)} color={colors.foreground + '80'} />
 									)}
-									<Text className="font-medium text-base text-foreground">{item.label}</Text>
+									<OptionBadge {...item} />
+									<Text className="flex-1 font-medium text-foreground">{item.label}</Text>
 								</Pressable>
 							)}
 							keyExtractor={(item, index) => `${item.label}-${index}`}
-							ListFooterComponent={
-								<>
-									<View className="h-[30px]" />
-									{footerComponent}
-									<View className="h-[30px]" />
-								</>
-							}
+							ListFooterComponent={footerComponent ? <>{footerComponent}</> : undefined}
 						/>
-					</SafeAreaView>
+					</View>
 				</View>
 			</Modal>
 		</View>

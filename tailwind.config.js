@@ -17,6 +17,10 @@ module.exports = {
 				border: {
 					DEFAULT: 'var(--color-border)',
 				},
+				accent: 'var(--color-accent)',
+				positive: 'var(--color-positive)',
+				negative: 'var(--color-negative)',
+				info: 'var(--color-info)',
 				primary: {
 					DEFAULT: '#bb7424',
 					50: '#fcf9ee',
@@ -59,6 +63,17 @@ module.exports = {
 					900: '#69323f',
 					950: '#39181f',
 				},
+			},
+			// In px: NativeWind's rem is 14px, which made text-xs render at 10.5px
+			fontSize: {
+				xs: ['13px', { lineHeight: '18px' }],
+				sm: ['15px', { lineHeight: '21px' }],
+				base: ['17px', { lineHeight: '24px' }],
+				lg: ['19px', { lineHeight: '26px' }],
+				xl: ['21px', { lineHeight: '28px' }],
+				'2xl': ['25px', { lineHeight: '32px' }],
+				'3xl': ['30px', { lineHeight: '38px' }],
+				'4xl': ['32px', { lineHeight: '40px' }],
 			},
 			fontFamily: {
 				regular: ['urbanist-regular'],

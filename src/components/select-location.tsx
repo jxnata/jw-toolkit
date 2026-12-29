@@ -1,3 +1,4 @@
+import Text from '@/components/text'
 import Button from '@/components/button'
 import useCheckbox from '@/hooks/use-checkbox'
 import { useLocation } from '@/hooks/use-location'
@@ -6,7 +7,7 @@ import { getMarkerCoordinate } from '@/utils/get-marker-coordinate'
 import { validCoordinates } from '@/utils/valid-coordinates'
 import { X } from 'lucide-react-native'
 import { useEffect, useRef, useState } from 'react'
-import { Pressable, Text, View } from 'react-native'
+import { Pressable, View } from 'react-native'
 import MapView, { MapViewProps, Marker } from 'react-native-maps'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
@@ -62,15 +63,14 @@ const SelectLocation = ({ onSelect, onClose, initial }: Props) => {
 	return (
 		<View className="flex h-full w-full justify-end">
 			<View className="flex w-full items-center rounded-[10px] bg-card">
-				<View
-					className="absolute left-3 z-10 items-center justify-center rounded-xl p-2"
-					style={{ backgroundColor: colors.foreground, top: top + 10 }}>
+				<View className="absolute left-3 right-20 z-10 items-start justify-center " style={{ top: top + 10 }}>
 					<MapOptions />
 				</View>
 
 				<Pressable
 					onPress={onClose}
-					className="absolute right-3 z-10 h-10 w-10 items-center justify-center rounded-xl"
+					accessibilityLabel="Fechar"
+					className="absolute right-3 z-10 size-14 items-center justify-center rounded-xl"
 					style={{ backgroundColor: colors.foreground, top: top + 10 }}>
 					<X size={24} color={colors.background} />
 				</Pressable>
@@ -101,7 +101,7 @@ const SelectLocation = ({ onSelect, onClose, initial }: Props) => {
 
 				{!!pin && (
 					<View className="absolute w-full rounded-t-xl bg-card px-4 pt-4" style={{ bottom: 0, paddingBottom: bottom + 10 }}>
-						<Text className="mb-3 text-center font-bold text-lg text-foreground">
+						<Text className="mb-3 text-center font-bold text-base text-foreground">
 							Toque no mapa para selecionar a localização
 						</Text>
 						<Button onPress={onClose}>Confirmar</Button>

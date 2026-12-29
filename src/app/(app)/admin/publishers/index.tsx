@@ -1,3 +1,4 @@
+import Text from '@/components/text'
 import Input from '@/components/input'
 import ListItem from '@/components/list-item'
 import usePublishers from '@/hooks/use-publishers'
@@ -7,7 +8,7 @@ import { Stack, useRouter } from 'expo-router'
 import debounce from 'lodash/debounce'
 import { Mail, MailWarning } from 'lucide-react-native'
 import { useState } from 'react'
-import { FlatList, Pressable, RefreshControl, Text, TouchableOpacity, View } from 'react-native'
+import { FlatList, Pressable, RefreshControl, TouchableOpacity, View } from 'react-native'
 
 const Publishers = () => {
 	const router = useRouter()
@@ -19,11 +20,7 @@ const Publishers = () => {
 	const HeaderRight = () => (
 		<View>
 			<TouchableOpacity onPress={() => router.push('/admin/publishers/review')} className="mx-2">
-				{requestPublishers.length ? (
-					<MailWarning size={24} color={colors.primary[500]} />
-				) : (
-					<Mail size={24} color={colors.foreground} />
-				)}
+				{requestPublishers.length ? <MailWarning size={24} color={colors.accent} /> : <Mail size={24} color={colors.foreground} />}
 			</TouchableOpacity>
 		</View>
 	)
@@ -35,7 +32,7 @@ const Publishers = () => {
 	return (
 		<View className="flex">
 			<Stack.Screen options={{ title: 'Publicadores', headerRight: HeaderRight }} />
-			<View className="flex h-full w-full bg-background p-2.5">
+			<View className="flex h-full w-full bg-background p-4">
 				<FlatList
 					ListHeaderComponent={
 						<>
@@ -46,8 +43,10 @@ const Publishers = () => {
 								clearButtonMode="always"
 							/>
 							{requestPublishers?.length > 0 && (
-								<Pressable onPress={() => router.push('/admin/publishers/review')} className="my-2.5 rounded-lg bg-danger p-2.5">
-									<Text className="text-center font-medium text-sm text-white">
+								<Pressable
+									onPress={() => router.push('/admin/publishers/review')}
+									className="mb-3 rounded-xl bg-danger-700 p-4">
+									<Text className="text-center font-semibold text-white">
 										{requestPublishers.length} solicitação(ões) pendente(s) para aprovação
 									</Text>
 								</Pressable>
@@ -62,10 +61,10 @@ const Publishers = () => {
 					renderItem={({ item }) => {
 						const getLabel = (level: number) => {
 							if (level === 1) {
-								return { text: 'admin', color: 'bg-primary-600' }
+								return { text: 'admin', color: 'bg-primary-700' }
 							}
 							if (level === 2) {
-								return { text: 'editor', color: 'bg-success' }
+								return { text: 'editor', color: 'bg-success-600' }
 							}
 							return undefined
 						}

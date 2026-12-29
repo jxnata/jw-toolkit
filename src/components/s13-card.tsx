@@ -1,3 +1,4 @@
+import Text from '@/components/text'
 import Button from '@/components/button'
 import Dropdown from '@/components/dropdown'
 import { useSession } from '@/contexts/session-provider'
@@ -8,7 +9,7 @@ import { buildS13Html, buildS13Rows, S13_PAGE, serviceYearOptions } from '@/util
 import * as Sharing from 'expo-sharing'
 import { FileDown } from 'lucide-react-native'
 import { useState } from 'react'
-import { Platform, Text, View } from 'react-native'
+import { Platform, View } from 'react-native'
 import { generatePDF } from 'react-native-html-to-pdf'
 import Toast from 'react-native-toast-message'
 
@@ -58,7 +59,7 @@ const S13Card = () => {
 	return (
 		<View className="mb-4 rounded-xl border border-border bg-card p-4">
 			<Text className="mb-1 font-semibold text-foreground">Registro de designação (S-13)</Text>
-			<Text className="mb-4 font-regular text-sm text-foreground opacity-60">
+			<Text className="mb-4 font-regular text-sm text-foreground opacity-80">
 				Gera o S-13 preenchido com as designações dos mapas no ano de serviço
 			</Text>
 			<Dropdown

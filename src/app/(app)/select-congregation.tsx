@@ -1,3 +1,4 @@
+import Text from '@/components/text'
 import Button from '@/components/button'
 import Input from '@/components/input'
 import { useSession } from '@/contexts/session-provider'
@@ -11,7 +12,7 @@ import { isOfflineError, OFFLINE_MESSAGE } from '@/utils/is-offline-error'
 import { router, Stack, useLocalSearchParams } from 'expo-router'
 import { CheckCircle2, Circle } from 'lucide-react-native'
 import { useState } from 'react'
-import { ActivityIndicator, Alert, FlatList, Pressable, Text, View } from 'react-native'
+import { ActivityIndicator, Alert, FlatList, Pressable, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useDebouncedCallback } from 'use-debounce'
 
@@ -118,11 +119,11 @@ const SelectCongregation = () => {
 				selectedCongregation === item.id ? 'border-primary' : 'border-transparent'
 			}`}
 			onPress={() => setSelectedCongregation(item.id)}>
-			<Text className={`font-semibold text-base ${selectedCongregation === item.id ? 'text-primary' : 'text-foreground'}`}>
+			<Text className={`flex-1 font-semibold text-base ${selectedCongregation === item.id ? 'text-accent' : 'text-foreground'}`}>
 				{item.name}
 			</Text>
 			{selectedCongregation === item.id ? (
-				<CheckCircle2 size={20} color={colors.primary[600]} />
+				<CheckCircle2 size={20} color={colors.accent} />
 			) : (
 				<Circle size={20} color={colors.foreground + '40'} />
 			)}
@@ -134,7 +135,7 @@ const SelectCongregation = () => {
 			<Stack.Screen options={{ title: 'Selecionar Congregação', presentation: 'modal' }} />
 			{!changeCongregationDisabled ? (
 				<View className="flex-1 px-4">
-					<Text className="mb-3 text-center font-regular text-lg text-foreground">Selecione sua congregação para continuar</Text>
+					<Text className="mb-3 text-center font-medium text-base text-foreground">Selecione sua congregação para continuar</Text>
 
 					<Input
 						placeholder="Buscar congregação..."
@@ -149,7 +150,7 @@ const SelectCongregation = () => {
 						</View>
 					) : congregations.length === 0 ? (
 						<View className="flex-1 items-center justify-center">
-							<Text className="text-center font-regular text-foreground opacity-70">
+							<Text className="text-center font-regular text-foreground opacity-80">
 								{debouncedSearch ? 'Nenhuma congregação encontrada' : 'Carregando congregações...'}
 							</Text>
 						</View>
@@ -164,7 +165,7 @@ const SelectCongregation = () => {
 						/>
 					)}
 
-					<View className="gap-4 pb-4" style={{ paddingBottom: insets.bottom + 16 }}>
+					<View className="gap-2 pt-3" style={{ paddingBottom: insets.bottom + 16 }}>
 						{!initial && (
 							<Button variant="link" onPress={() => router.push('/add-congregation')}>
 								Criar nova congregação

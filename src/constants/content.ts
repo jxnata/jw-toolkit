@@ -13,13 +13,6 @@ export const MAP_STATUS_LABELS = {
 	FREE: 'LIVRE',
 } as const
 
-export const STATUS_LIST = [
-	{ label: 'Nenhum', value: '' },
-	{ label: 'Estudante', value: MAP_TAGS.STUDENT },
-	{ label: 'Mudou-se', value: MAP_TAGS.MOVED },
-	{ label: 'Não visitar', value: MAP_TAGS.NO_VISIT },
-]
-
 export const STATUS_NAME = {
 	[MAP_TAGS.STUDENT]: 'Estudante',
 	[MAP_TAGS.MOVED]: 'Mudou-se',

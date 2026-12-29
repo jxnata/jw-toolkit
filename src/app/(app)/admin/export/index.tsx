@@ -1,3 +1,4 @@
+import Text from '@/components/text'
 import Button from '@/components/button'
 import S13Card from '@/components/s13-card'
 import { FEATURES } from '@/constants/env'
@@ -12,7 +13,7 @@ import * as Sharing from 'expo-sharing'
 import { Stack } from 'expo-router'
 import { Download, RotateCcw, Save } from 'lucide-react-native'
 import { useState } from 'react'
-import { ActivityIndicator, Alert, ScrollView, Text, View } from 'react-native'
+import { ActivityIndicator, Alert, ScrollView, View } from 'react-native'
 import { generatePDF } from 'react-native-html-to-pdf'
 
 const ExportMaps = () => {
@@ -188,16 +189,16 @@ const ExportMaps = () => {
 				{/* Card 1 - Export PDF */}
 				<View className="mb-4 rounded-xl border border-border bg-card p-4">
 					<Text className="mb-1 font-semibold text-foreground">Exportar PDF</Text>
-					<Text className="mb-4 font-regular text-sm text-foreground opacity-60">
+					<Text className="mb-4 font-regular text-sm text-foreground opacity-80">
 						Exporta todos os mapas e telefones da congregação em formato PDF
 					</Text>
 					{loading && (
 						<View className="items-center py-2">
-							<ActivityIndicator size="small" color={colors.primary[600]} />
+							<ActivityIndicator size="small" color={colors.accent} />
 							<Text className="mt-1 font-medium text-sm text-foreground">Carregando dados...</Text>
 						</View>
 					)}
-					{!loading && !hasData && <Text className="text-sm text-foreground opacity-60">Não há mapas para exportar.</Text>}
+					{!loading && !hasData && <Text className="text-sm text-foreground opacity-80">Não há mapas para exportar.</Text>}
 					{!loading && hasData && (
 						<Button
 							loading={generating}
@@ -215,7 +216,7 @@ const ExportMaps = () => {
 						{/* Card 2 - Backup */}
 						<View className="mb-4 rounded-xl border border-border bg-card p-4">
 							<Text className="mb-1 font-semibold text-foreground">Backup</Text>
-							<Text className="mb-4 text-sm text-foreground opacity-60">
+							<Text className="mb-4 text-sm text-foreground opacity-80">
 								Salva todas as cidades, bairros, mapas e telefones em um arquivo .json que pode ser restaurado
 								posteriormente
 							</Text>
@@ -226,18 +227,18 @@ const ExportMaps = () => {
 								left={!backupLoading ? <Save size={20} color="white" /> : undefined}>
 								Fazer Backup
 							</Button>
-							{error?.operation === 'backup' && <Text className="mt-2 text-sm text-danger-500">{error.message}</Text>}
+							{error?.operation === 'backup' && <Text className="mt-2 text-sm text-negative">{error.message}</Text>}
 						</View>
 
 						{/* Card 3 - Restore */}
 						<View className="mb-4 rounded-xl border border-border bg-card p-4">
 							<Text className="mb-1 font-semibold text-foreground">Restaurar Backup</Text>
-							<Text className="mb-3 text-sm text-danger-500">
+							<Text className="mb-3 text-sm text-negative">
 								Atenção: esta ação não pode ser desfeita. Todos os dados atuais serão substituídos pelo backup.
 							</Text>
 							{operation === 'restore' && progress && (
 								<View className="mb-3 flex-row items-center gap-2">
-									<ActivityIndicator size="small" color={colors.primary[600]} />
+									<ActivityIndicator size="small" color={colors.accent} />
 									<Text className="text-sm text-foreground">{progress}</Text>
 								</View>
 							)}
@@ -246,10 +247,10 @@ const ExportMaps = () => {
 								loading={operation === 'restore' && !progress}
 								disabled={backupLoading}
 								onPress={() => restoreBackup(confirmRestore)}
-								left={!backupLoading ? <RotateCcw size={20} color={colors.danger[500]} /> : undefined}>
+								left={!backupLoading ? <RotateCcw size={20} color={colors.negative} /> : undefined}>
 								Restaurar
 							</Button>
-							{error?.operation === 'restore' && <Text className="mt-2 text-sm text-danger-500">{error.message}</Text>}
+							{error?.operation === 'restore' && <Text className="mt-2 text-sm text-negative">{error.message}</Text>}
 						</View>
 					</>
 				)}

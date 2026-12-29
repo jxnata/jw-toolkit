@@ -1,3 +1,4 @@
+import Text from '@/components/text'
 import Input from '@/components/input'
 import ListItem from '@/components/list-item'
 import useCities from '@/hooks/use-cities'
@@ -6,7 +7,7 @@ import { Stack, useRouter } from 'expo-router'
 import debounce from 'lodash/debounce'
 import { PlusCircle } from 'lucide-react-native'
 import { useState } from 'react'
-import { FlatList, RefreshControl, Text, TouchableOpacity, View } from 'react-native'
+import { FlatList, RefreshControl, TouchableOpacity, View } from 'react-native'
 
 const Cities = () => {
 	const router = useRouter()

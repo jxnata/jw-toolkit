@@ -1,4 +1,4 @@
-import { formatVisitResult } from './format-visit-result'
+import { formatVisitResult, getVisitOption } from './format-visit-result'
 
 describe('formatVisitResult', () => {
 	it('found without info', () => {
@@ -23,5 +23,18 @@ describe('formatVisitResult', () => {
 
 	it('missing found flag is treated as not found', () => {
 		expect(formatVisitResult(null, 'Faleceu')).toBe('Não encontrado - Faleceu')
+	})
+})
+
+describe('getVisitOption', () => {
+	it('returns the option picked when the visit was finished', () => {
+		expect(getVisitOption(false, 'Mudou-se').lucideIcon).toBe('truck')
+		expect(getVisitOption(true, 'Encontrou o surdo').value).toBe('Encontrou o surdo')
+	})
+
+	it('falls back to yes or no for unknown or mismatched reasons', () => {
+		expect(getVisitOption(true, 'Texto antigo').value).toBe('yes')
+		expect(getVisitOption(true, null).value).toBe('yes')
+		expect(getVisitOption(false, 'Encontrou o surdo').value).toBe('no')
 	})
 })

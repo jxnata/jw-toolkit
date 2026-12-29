@@ -1,8 +1,9 @@
+import Text from '@/components/text'
 import Button from '@/components/button'
 import { FREE_LIMITS } from '@/constants/env'
 import { router, Stack } from 'expo-router'
 import { AlertTriangle, ArrowRight, Crown, Map, Phone, Users } from 'lucide-react-native'
-import { ScrollView, Text, View } from 'react-native'
+import { ScrollView, View } from 'react-native'
 import Animated, { FadeInDown } from 'react-native-reanimated'
 
 const LimitAlert = () => {
@@ -20,11 +21,11 @@ const LimitAlert = () => {
 			<ScrollView showsVerticalScrollIndicator={false}>
 				<View className="flex-1 justify-center p-4">
 					<View className="mb-8 items-center">
-						<View className="mb-4 h-16 w-16 items-center justify-center rounded-full bg-danger-100">
+						<View className="mb-4 size-16 items-center justify-center rounded-full bg-danger-100">
 							<AlertTriangle size={32} color="#bf616a" />
 						</View>
 						<Text className="mb-2 text-center font-bold text-2xl text-foreground">Limite da Versão Gratuita Atingido</Text>
-						<Text className="text-center font-regular leading-6 text-foreground opacity-80">
+						<Text className="text-center font-regular text-foreground opacity-80">
 							Você atingiu o limite máximo da versão gratuita. Para continuar usando todos os recursos do LS Maps, é
 							necessário fazer upgrade para a versão Pro.
 						</Text>
@@ -32,22 +33,22 @@ const LimitAlert = () => {
 
 					<View className="mb-4 rounded-lg border border-danger-200 bg-danger-50 p-4">
 						<Text className="mb-3 font-semibold text-lg text-danger-700">Limitações da Versão Gratuita</Text>
-						<View className="space-y-3">
+						<View className="gap-3">
 							<View className="flex-row items-center">
 								<Users size={20} color="#bf616a" />
-								<Text className="ml-3 flex-1 text-danger-700">
+								<Text className="ml-3 flex-1 font-medium text-danger-700">
 									<Text className="font-semibold">{FREE_LIMITS.publishers} publicadores</Text> por congregação
 								</Text>
 							</View>
 							<View className="flex-row items-center">
 								<Map size={20} color="#bf616a" />
-								<Text className="ml-3 flex-1 text-danger-700">
+								<Text className="ml-3 flex-1 font-medium text-danger-700">
 									<Text className="font-semibold">{FREE_LIMITS.maps} mapas</Text> por congregação
 								</Text>
 							</View>
 							<View className="flex-row items-center">
 								<Phone size={20} color="#bf616a" />
-								<Text className="ml-3 flex-1 text-danger-700">
+								<Text className="ml-3 flex-1 font-medium text-danger-700">
 									<Text className="font-semibold">{FREE_LIMITS.phones} telefones</Text> por congregação
 								</Text>
 							</View>
@@ -57,11 +58,11 @@ const LimitAlert = () => {
 					<View className="mb-6 rounded-lg border border-primary-600 bg-card p-4">
 						<View className="mb-2 flex-row items-center">
 							<Crown size={20} color="#bb7424" />
-							<Text className="ml-2 font-semibold text-lg text-primary-600">Versão Pro - Sem Limitações</Text>
+							<Text className="ml-2 flex-1 font-semibold text-lg text-accent">Versão Pro - Sem Limitações</Text>
 						</View>
-						<Text className="mb-3 font-regular leading-6 text-foreground">
-							Com a versão Pro, você pode adicionar quantos publicadores, mapas e telefones precisar, sem restrições. Além disso, você
-							ajuda a manter o aplicativo ativo para outras congregações.
+						<Text className="mb-3 font-regular text-foreground">
+							Com a versão Pro, você pode adicionar quantos publicadores, mapas e telefones precisar, sem restrições. Além
+							disso, você ajuda a manter o aplicativo ativo para outras congregações.
 						</Text>
 						<Text className="font-medium text-foreground">✨ 1 mês grátis para testar</Text>
 					</View>
@@ -69,7 +70,6 @@ const LimitAlert = () => {
 					<View className="gap-3">
 						<Button
 							onPress={handleUpgradeToUnlimited}
-							className="bg-primary"
 							left={<Crown size={16} color="#ffffff" />}
 							right={<ArrowRight size={16} color="#ffffff" />}>
 							Fazer Upgrade para Pro

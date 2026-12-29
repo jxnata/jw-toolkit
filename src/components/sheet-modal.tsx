@@ -1,6 +1,7 @@
+import Text from '@/components/text'
 import { useThemedColors } from '@/hooks/use-themed-colors'
 import { X } from 'lucide-react-native'
-import { Modal, ModalProps, Platform, Text, TouchableOpacity, View } from 'react-native'
+import { Modal, ModalProps, Platform, TouchableOpacity, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
 type Props = Pick<ModalProps, 'visible' | 'animationType' | 'presentationStyle'> & {
@@ -18,9 +19,9 @@ const SheetModal = ({ visible, animationType = 'slide', presentationStyle = 'for
 			<View
 				className="flex-1 bg-background"
 				style={{ paddingTop: Platform.OS === 'android' ? insets.top : 0, paddingBottom: insets.bottom }}>
-				<View className="flex-row items-center justify-between border-b border-border p-6">
-					<Text className="font-bold text-2xl text-foreground">{title}</Text>
-					<TouchableOpacity onPress={onClose}>
+				<View className="flex-row items-center gap-3 border-b border-border py-3 pl-6 pr-3">
+					<Text className="flex-1 font-bold text-2xl text-foreground">{title}</Text>
+					<TouchableOpacity onPress={onClose} accessibilityLabel="Fechar" className="size-14 items-center justify-center">
 						<X size={24} color={colors.foreground} />
 					</TouchableOpacity>
 				</View>
