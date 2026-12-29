@@ -1,16 +1,9 @@
 import { STATUS_NAME } from '@/constants/content'
 import { Map } from '@/interfaces'
 import { formatDate } from '@/utils/date-format'
+import { escapeHtml } from '@/utils/escape-html'
 import { formatVisitResult } from '@/utils/format-visit-result'
 import { isValidCoordinate } from '@/utils/is-valid-coordinate'
-
-const escapeHtml = (value: unknown) =>
-	String(value ?? '')
-		.replace(/&/g, '&amp;')
-		.replace(/</g, '&lt;')
-		.replace(/>/g, '&gt;')
-		.replace(/"/g, '&quot;')
-		.replace(/'/g, '&#39;')
 
 const row = (label: string, value: unknown) => (value ? `<p><span class="label">${label}:</span> ${escapeHtml(value)}</p>` : '')
 

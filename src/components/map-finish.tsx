@@ -5,6 +5,7 @@ import useMyAssignments from '@/hooks/use-my-assignments'
 import { useThemedColors } from '@/hooks/use-themed-colors'
 import { error, success } from '@/messages/edit'
 import { mapsService } from '@/services/instantdb'
+import { latestRecord } from '@/utils/s13'
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router'
 import { useState } from 'react'
 import { ActivityIndicator, ScrollView, Text, TouchableOpacity, View } from 'react-native'
@@ -26,7 +27,7 @@ const MapFinish = () => {
 	}>()
 	const router = useRouter()
 	const { publisher } = useSession()
-	const { mutate } = useMyAssignments()
+	const { assignments, mutate } = useMyAssignments()
 	const { colors } = useThemedColors()
 	const insets = useSafeAreaInsets()
 	const [step, setStep] = useState<Step>('question')
@@ -40,15 +41,12 @@ const MapFinish = () => {
 			if (!publisher) return
 			if (!assignmentId) return
 
-			if (result) {
-				await mapsService.updateMap(assignmentId, {
-					...result,
-					visited: new Date().toISOString(),
-					visited_by: assignmentName || '',
-				})
-			}
+			const history = assignments.find((map) => map.id === assignmentId)?.history ?? []
 
-			await mapsService.unassignMap(assignmentId, publisher.id)
+			await mapsService.finishMap(assignmentId, publisher.id, {
+				visit: result && { ...result, visited_by: assignmentName || '' },
+				recordId: latestRecord(history)?.id,
+			})
 
 			success('designação')
 			mutate()

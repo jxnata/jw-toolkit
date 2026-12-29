@@ -93,6 +93,13 @@ async function seedTerritory(congId: string, assignedTo?: string) {
 		adminDb.tx.maps[maps[3]]
 			.update({ name: 'Mapa 4', address: 'Rua 4, 400', lat: -23.58, lng: -46.66, district: 'Jardim', found: false })
 			.link({ congregation: congId, city: cityB }),
+		adminDb.tx.map_assignments[id()]
+			.update({
+				publisher_name: 'Ana',
+				assigned_at: '2026-02-01T12:00:00.000Z',
+				completed_at: '2026-03-01T12:00:00.000Z',
+			})
+			.link({ congregation: congId, map: maps[0] }),
 		adminDb.tx.phones[id()]
 			.update({
 				number: '11987654321',
@@ -114,7 +121,7 @@ async function readTerritory(congId: string) {
 		cities: {
 			$: { where: { congregation: congId } },
 			districts: {},
-			maps: { assigned: {} },
+			maps: { assigned: {}, history: {} },
 		},
 		phones: {
 			$: { where: { congregation: congId } },
@@ -150,6 +157,11 @@ async function readTerritory(congId: string) {
 					found_info: map.found_info ?? null,
 					visited: map.visited ? new Date(map.visited).getTime() : null,
 					visited_by: map.visited_by ?? null,
+					history: map.history.map((record) => [
+						record.publisher_name,
+						new Date(record.assigned_at).getTime(),
+						record.completed_at ? new Date(record.completed_at).getTime() : null,
+					]),
 				}))
 				.sort((a, b) => a.name.localeCompare(b.name)),
 		}))
@@ -212,7 +224,7 @@ beforeEach(() => actAs(adminEmail))
 
 describe('BackupService (integration)', () => {
 	it('backs up every city, district, map and phone of the congregation — and nothing else', async () => {
-		expect(originalBackup.version).toBe('1.2')
+		expect(originalBackup.version).toBe('1.3')
 		expect(originalBackup.congregation_id).toBe(congregationId)
 		expect(originalBackup.cities.map((c) => c.name).sort()).toEqual(['Cidade A', 'Cidade B'])
 		expect(originalBackup.districts.map((d) => d.name).sort()).toEqual(['Centro', 'Jardim', 'Vila Nova'])
@@ -233,7 +245,7 @@ describe('BackupService (integration)', () => {
 		})
 		expect(new Date(map1!.visited!).toISOString()).toBe('2026-03-01T12:00:00.000Z')
 
-		expect(originalBackup.phones?.map((p) => p.number).sort()).toEqual(['11987654321', '1134567890'])
+		expect(originalBackup.phones?.map((p) => p.number).sort()).toEqual(['1134567890', '11987654321'])
 		const phone1 = originalBackup.phones?.find((p) => p.number === '11987654321')
 		expect(phone1).toMatchObject({ answered: false, answered_info: 'Caixa postal', called_by: 'Ana' })
 		expect(new Date(phone1!.called!).toISOString()).toBe('2026-03-02T12:00:00.000Z')
