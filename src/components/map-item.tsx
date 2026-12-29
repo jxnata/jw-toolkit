@@ -1,5 +1,5 @@
 import { AssignedBadge, TagBadge } from '@/components/badge'
-import { AssignedTo, TerritoryCard, VisitInfo } from '@/components/territory-card'
+import { AnnotationNote, AssignedTo, TerritoryCard, VisitInfo } from '@/components/territory-card'
 import Text from '@/components/text'
 import { useSession } from '@/contexts/session-provider'
 import { useDistance } from '@/hooks/use-distance'
@@ -20,7 +20,7 @@ interface MapProps {
 
 const MapItem = ({ map, location, onPress, selectionMode, selected, onToggleSelect }: MapProps) => {
 	const { current } = useSession()
-	const { hasAnnotation, annotation } = usePersonalAnnotations(map.id, current!.id)
+	const { annotation } = usePersonalAnnotations(map.id, current!.id)
 
 	const distance = useDistance(location, map.lat, map.lng)
 
@@ -53,7 +53,7 @@ const MapItem = ({ map, location, onPress, selectionMode, selected, onToggleSele
 			<Text className="font-bold text-foreground">{map.city ? `${map.city.name} - ${map.name}` : map.name}</Text>
 			<Text className="font-medium text-foreground">{map.address}</Text>
 			{!!map.district && <Text className="font-medium text-sm text-foreground">Bairro: {map.district}</Text>}
-			{hasAnnotation && <Text className="font-semibold text-sm text-info">{annotation}</Text>}
+			{!!annotation && <AnnotationNote>{annotation}</AnnotationNote>}
 			{map.assigned ? <AssignedTo name={map.assigned.name} /> : <VisitInfo visit={map} />}
 		</TerritoryCard>
 	)

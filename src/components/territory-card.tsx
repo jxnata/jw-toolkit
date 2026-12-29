@@ -1,7 +1,10 @@
 import Text from '@/components/text'
+import { useFontScale } from '@/hooks/use-font-scale'
+import { useThemedColors } from '@/hooks/use-themed-colors'
 import { formatDate } from '@/utils/date-format'
 import { firstName } from '@/utils/first-name'
 import { formatVisitResult } from '@/utils/format-visit-result'
+import { MessageCircle } from 'lucide-react-native'
 import { TouchableOpacity, View } from 'react-native'
 
 type TerritoryCardProps = {
@@ -32,6 +35,21 @@ export const AssignedTo = ({ name }: { name: string }) => (
 		Designado para: <Text className="font-bold text-sm text-accent">{name}</Text>
 	</Text>
 )
+
+/** Personal annotation of the user. The icon tells it apart from the data of the map. */
+export const AnnotationNote = ({ children }: { children: string }) => {
+	const { colors } = useThemedColors()
+	const { scaled } = useFontScale()
+
+	return (
+		<View className="flex-row gap-2">
+			<View className="pt-1">
+				<MessageCircle size={scaled(15)} color={colors.info} accessibilityLabel="Anotação pessoal" />
+			</View>
+			<Text className="flex-1 font-semibold text-sm text-info">{children}</Text>
+		</View>
+	)
+}
 
 type VisitInfoProps = {
 	visit: { visited?: string | number | null; visited_by?: string | null; found?: boolean | null; found_info?: string | null }
