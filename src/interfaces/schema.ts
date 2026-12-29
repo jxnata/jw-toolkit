@@ -43,6 +43,16 @@ const _schema = i.schema({
 			visited: i.date().indexed().optional(),
 			visited_by: i.string().optional(),
 		}),
+		// Assignment history of the maps, used to fill the S-13 form. A record without `completed_at` is either the
+		// current assignment of the map or one that was removed / returned without a visit
+		map_assignments: i.entity({
+			assigned_at: i.date().indexed(),
+			completed_at: i.date().indexed().optional(),
+			// Last visit of the map when it was assigned
+			previous_visit: i.date().optional(),
+			// Copied so the history survives the publisher being renamed or removed
+			publisher_name: i.string(),
+		}),
 		// Phone territories: only the number, no name. Assigned and finished like maps
 		phones: i.entity({
 			number: i.string().indexed(),
@@ -112,6 +122,46 @@ const _schema = i.schema({
 				on: 'cities',
 				has: 'many',
 				label: 'districts',
+			},
+		},
+		mapAssignmentsCongregation: {
+			forward: {
+				on: 'map_assignments',
+				has: 'one',
+				label: 'congregation',
+				required: true,
+				onDelete: 'cascade',
+			},
+			reverse: {
+				on: 'congregations',
+				has: 'many',
+				label: 'map_assignments',
+			},
+		},
+		mapAssignmentsMap: {
+			forward: {
+				on: 'map_assignments',
+				has: 'one',
+				label: 'map',
+				required: true,
+				onDelete: 'cascade',
+			},
+			reverse: {
+				on: 'maps',
+				has: 'many',
+				label: 'history',
+			},
+		},
+		mapAssignmentsPublisher: {
+			forward: {
+				on: 'map_assignments',
+				has: 'one',
+				label: 'publisher',
+			},
+			reverse: {
+				on: 'publishers',
+				has: 'many',
+				label: 'map_history',
 			},
 		},
 		mapsAssigned: {

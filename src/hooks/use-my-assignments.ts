@@ -26,6 +26,7 @@ const useMyAssignments = ({ enabled = true }: Props = {}) => {
 						},
 						city: {},
 						assigned: {},
+						history: { $: { where: { completed_at: { $isNull: true } } } },
 					},
 				}
 			: null

@@ -88,13 +88,15 @@ const ViewMap = () => {
 		])
 
 	const save: SubmitHandler<AddAssignmentReq> = async (data) => {
+		const publisher = publishers.find((p) => p.id === data.assigned)
+		if (!map || !publisher || !congregation) return
+
 		try {
-			if (map?.group_code && groupMaps.length > 0) {
-				const groupMapIds = groupMaps.map((m) => m.id)
-				await mapsService.assignMaps(groupMapIds, data.assigned!)
-				success(`${groupMapIds.length} mapas designados`)
+			if (map.group_code && groupMaps.length > 0) {
+				await mapsService.assignMaps(groupMaps, { publisher, congregationId: congregation.id })
+				success(`${groupMaps.length} mapas designados`)
 			} else {
-				await mapsService.assignMap(params.id, data.assigned)
+				await mapsService.assignMaps([map], { publisher, congregationId: congregation.id })
 				success('designação')
 			}
 
@@ -303,7 +305,10 @@ const ViewMap = () => {
 											</Text>
 										)}
 										<View className="mt-2">
-											<Button disabled={!formState.isValid} loading={formState.isSubmitting} onPress={handleSubmit(save)}>
+											<Button
+												disabled={!formState.isValid}
+												loading={formState.isSubmitting}
+												onPress={handleSubmit(save)}>
 												Salvar designação
 											</Button>
 										</View>

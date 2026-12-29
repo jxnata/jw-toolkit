@@ -181,6 +181,7 @@ describe('fetchBackupData', () => {
 			visited: '2026-01-01T00:00:00.000Z',
 			visited_by: 'John',
 			city_id: 'c1',
+			history: [],
 		})
 		expect(result.maps[1]).toEqual({
 			id: 'm2',
@@ -197,12 +198,22 @@ describe('fetchBackupData', () => {
 			visited: null,
 			visited_by: null,
 			city_id: '',
+			history: [],
 		})
 	})
 
-	it("sets version = '1.2', congregation_id and created_at", async () => {
+	it('includes the completed assignments of each map', async () => {
+		const record = { publisher_name: 'Ana', assigned_at: '2026-10-01T00:00:00.000Z', completed_at: '2026-10-05T00:00:00.000Z' }
+		mockDb.queryOnce.mockImplementation(async (query) => ({
+			data: query.map_assignments ? { map_assignments: [{ id: 'r1', ...record, map: { id: 'm1' } }] } : { maps: rawMaps },
+		}))
 		const result = await backupService.fetchBackupData('cong-1')
-		expect(result.version).toBe('1.2')
+		expect(result.maps.map((map) => map.history)).toEqual([[{ ...record, previous_visit: null }], []])
+	})
+
+	it("sets version = '1.3', congregation_id and created_at", async () => {
+		const result = await backupService.fetchBackupData('cong-1')
+		expect(result.version).toBe('1.3')
 		expect(result.congregation_id).toBe('cong-1')
 		expect(Number.isNaN(Date.parse(result.created_at))).toBe(false)
 	})

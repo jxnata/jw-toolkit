@@ -8,10 +8,13 @@ type City = InstaQLEntity<AppSchema, 'cities'> & {
 type District = InstaQLEntity<AppSchema, 'districts'> & {
 	city: City
 }
+type MapAssignment = InstaQLEntity<AppSchema, 'map_assignments'>
 type Map = InstaQLEntity<AppSchema, 'maps'> & {
 	assigned: Publisher | null
 	congregation: Congregation
 	city: City
+	// Only loaded by useMyAssignments: the open history records of the user
+	history?: MapAssignment[]
 }
 type Phone = InstaQLEntity<AppSchema, 'phones'> & {
 	assigned: Publisher | null
@@ -24,7 +27,7 @@ type User = InstaQLEntity<AppSchema, '$users'> & {
 	congregation: Congregation
 }
 
-export type { City, Congregation, District, Map, Phone, Publisher, User }
+export type { City, Congregation, District, Map, MapAssignment, Phone, Publisher, User }
 
 export interface BackupData {
 	version: string
@@ -49,6 +52,13 @@ export interface BackupData {
 		visited?: string | number | null
 		visited_by?: string | null
 		city_id: string
+		// Completed assignments (S-13). Added in v1.3 — absent in older files
+		history?: {
+			publisher_name: string
+			assigned_at: string | number
+			completed_at: string | number
+			previous_visit: string | number | null
+		}[]
 	}[]
 	// Added in v1.2 — absent in v1.0/v1.1 files, which leave the current phones untouched on restore
 	phones?: {

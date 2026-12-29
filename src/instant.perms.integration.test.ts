@@ -5,7 +5,9 @@
  * Legitimate flows go through the app services (impersonating each user); attacks use raw transactions.
  */
 import 'dotenv/config'
+import { Map } from '@/interfaces'
 import { congregationsService } from '@/services/instantdb/congregations-service'
+import { mapAssignmentsService } from '@/services/instantdb/map-assignments-service'
 import { mapsService } from '@/services/instantdb/maps-service'
 import { phonesService } from '@/services/instantdb/phones-service'
 import { publishersService } from '@/services/instantdb/publishers-service'
@@ -18,6 +20,7 @@ import {
 	PERMISSION_DENIED,
 	runId,
 } from '@/test-utils/instant-integration'
+import { buildS13Rows, currentServiceYear } from '@/utils/s13'
 import { id } from '@instantdb/admin'
 
 jest.mock('@instantdb/react-native', () => {
@@ -92,6 +95,15 @@ async function join(actor: Actor, congregationId: string) {
 	await publishersService.joinCongregation(publisherIds[actor]!, congregationId, isCreator)
 }
 
+// What the admin map screen does (as Ana)
+async function assignMapA() {
+	const { maps } = await as('ana').query({ maps: { $: { where: { id: mapA } }, assigned: {} } })
+	await mapsService.assignMaps(maps as unknown as Map[], {
+		publisher: { id: publisherIds.bruno!, name: 'Bruno' },
+		congregationId: congA,
+	})
+}
+
 async function createCongregation(actor: Actor, name: string) {
 	as(actor)
 	const congId = await congregationsService.createCongregation({ name, enabled: true, creatorId: userIds[actor] })
@@ -152,7 +164,7 @@ describe('legitimate flows', () => {
 			cityId: cityA,
 			congregationId: congA,
 		})
-		await mapsService.assignMap(mapA, publisherIds.bruno!)
+		await assignMapA()
 
 		cityB = id()
 		await as('eva').transact(db.tx.cities[cityB].update({ name: 'Cidade B' }).link({ congregation: congB }))
@@ -174,20 +186,33 @@ describe('legitimate flows', () => {
 
 	it('assigned publisher records the visit and finishes the assignment', async () => {
 		as('bruno')
-		await mapsService.updateMap(mapA, {
-			found: true,
-			found_info: 'Atendeu',
-			visited: new Date().toISOString(),
-			visited_by: 'Bruno',
+		// What useMyAssignments + map-finish do: the publisher only sees their own open record
+		const { maps: mine } = await as('bruno').query({
+			maps: { $: { where: { id: mapA } }, history: { $: { where: { completed_at: { $isNull: true } } } } },
 		})
-		await mapsService.unassignMap(mapA, publisherIds.bruno!)
+		expect(mine[0].history).toHaveLength(1)
+		await mapsService.finishMap(mapA, publisherIds.bruno!, {
+			visit: { found: true, found_info: 'Atendeu', visited_by: 'Bruno' },
+			recordId: mine[0].history[0].id,
+		})
 
 		const { maps } = await db.query({ maps: { $: { where: { id: mapA } }, assigned: {} } })
 		expect(maps[0]).toMatchObject({ found: true, found_info: 'Atendeu' })
 		expect(maps[0].assigned).toBeFalsy()
 
 		as('ana')
-		await mapsService.assignMap(mapA, publisherIds.bruno!)
+		await assignMapA()
+		// Assigning again to the same publisher does not open another record
+		await assignMapA()
+
+		const year = currentServiceYear()
+		const s13 = await mapAssignmentsService.fetchS13Data(congA, year)
+		expect(s13.records).toHaveLength(2)
+		const [row] = buildS13Rows(s13.maps, s13.records, year)
+		expect(row.entries).toEqual([
+			{ name: 'Bruno', assigned: expect.any(Number), completed: expect.any(Number) },
+			{ name: 'Bruno', assigned: expect.any(Number), completed: null },
+		])
 	})
 
 	it('admin creates a phone territory and assigned publisher finishes it', async () => {
@@ -388,6 +413,28 @@ describe('attacks', () => {
 			)
 		})
 
+		it('cannot forge, rewrite or delete the assignment history', async () => {
+			const { map_assignments: records } = await db.query({ map_assignments: { $: { where: { map: mapA } } } })
+			const open = records.find((record) => !record.completed_at)!
+			const completed = records.find((record) => record.completed_at)!
+			const now = new Date().toISOString()
+
+			await expect(
+				as('bruno').transact(
+					db.tx.map_assignments[id()]
+						.update({ assigned_at: now, publisher_name: 'x' })
+						.link({ map: mapA, congregation: congA, publisher: publisherIds.bruno! })
+				)
+			).rejects.toThrow(PERMISSION_DENIED)
+			await expect(as('bruno').transact(db.tx.map_assignments[open.id].update({ assigned_at: now }))).rejects.toThrow(
+				PERMISSION_DENIED
+			)
+			await expect(as('bruno').transact(db.tx.map_assignments[completed.id].update({ completed_at: now }))).rejects.toThrow(
+				PERMISSION_DENIED
+			)
+			await expect(as('bruno').transact(db.tx.map_assignments[open.id].delete())).rejects.toThrow(PERMISSION_DENIED)
+		})
+
 		it('cannot create or delete territory', async () => {
 			await expect(as('bruno').transact(db.tx.cities[id()].update({ name: 'x' }).link({ congregation: congA }))).rejects.toThrow(
 				PERMISSION_DENIED
@@ -409,6 +456,21 @@ describe('attacks', () => {
 		it('cannot see the other congregation territory', async () => {
 			expect(await visibleCount('eva', { maps: { $: { where: { congregation: congA } } } })).toBe(0)
 			expect(await visibleCount('eva', { phones: { $: { where: { congregation: congA } } } })).toBe(0)
+			expect(await visibleCount('eva', { map_assignments: { $: { where: { congregation: congA } } } })).toBe(0)
+		})
+
+		it('cannot plant or change assignment history in the other congregation', async () => {
+			const { map_assignments: records } = await db.query({ map_assignments: { $: { where: { map: mapA } } } })
+			const record = { assigned_at: new Date().toISOString(), publisher_name: 'x' }
+			await expect(
+				as('eva').transact(db.tx.map_assignments[id()].update(record).link({ map: mapA, congregation: congA }))
+			).rejects.toThrow(PERMISSION_DENIED)
+			await expect(
+				as('eva').transact(db.tx.map_assignments[id()].update(record).link({ map: mapA, congregation: congB }))
+			).rejects.toThrow(PERMISSION_DENIED)
+			await expect(as('eva').transact(db.tx.map_assignments[records[0].id].update({ publisher_name: 'x' }))).rejects.toThrow(
+				PERMISSION_DENIED
+			)
 		})
 
 		it('cannot move, assign or plant phones in the other congregation', async () => {

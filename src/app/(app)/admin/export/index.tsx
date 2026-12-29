@@ -1,4 +1,5 @@
 import Button from '@/components/button'
+import S13Card from '@/components/s13-card'
 import { FEATURES } from '@/constants/env'
 import { useSession } from '@/contexts/session-provider'
 import useAllMaps from '@/hooks/use-all-maps'
@@ -163,11 +164,15 @@ const ExportMaps = () => {
 
 	const confirmRestore: ConfirmRestore = (backup) =>
 		new Promise((resolve) => {
+			const historyWarning = backup.maps.some((map) => map.history)
+				? ''
+				: '\n\nEste backup não inclui o histórico de designações: o histórico atual, usado no S-13, será perdido.'
 			Alert.alert(
 				'Confirmar restauração',
-				backup.phones
+				(backup.phones
 					? `O backup contém ${backup.cities.length} cidade(s), ${backup.districts.length} bairro(s), ${backup.maps.length} mapa(s) e ${backup.phones.length} telefone(s). Todas as cidades, bairros, mapas e telefones atuais serão substituídos e as designações atuais serão perdidas. Esta ação não pode ser desfeita. Deseja continuar?`
-					: `O backup contém ${backup.cities.length} cidade(s), ${backup.districts.length} bairro(s) e ${backup.maps.length} mapa(s). Todas as cidades, bairros e mapas atuais serão substituídos e as designações atuais serão perdidas. Os telefones atuais serão mantidos, pois este backup não inclui telefones. Esta ação não pode ser desfeita. Deseja continuar?`,
+					: `O backup contém ${backup.cities.length} cidade(s), ${backup.districts.length} bairro(s) e ${backup.maps.length} mapa(s). Todas as cidades, bairros e mapas atuais serão substituídos e as designações atuais serão perdidas. Os telefones atuais serão mantidos, pois este backup não inclui telefones. Esta ação não pode ser desfeita. Deseja continuar?`) +
+					historyWarning,
 				[
 					{ text: 'Cancelar', style: 'cancel', onPress: () => resolve(false) },
 					{ text: 'Restaurar', style: 'destructive', onPress: () => resolve(true) },
@@ -202,6 +207,8 @@ const ExportMaps = () => {
 						</Button>
 					)}
 				</View>
+
+				<S13Card />
 
 				{FEATURES.backup && (
 					<>

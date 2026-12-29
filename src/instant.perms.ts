@@ -142,6 +142,33 @@ const rules = {
 			},
 		},
 	},
+	map_assignments: {
+		bind: {
+			isApprovedMember: `auth.id != null && auth.id in data.ref('congregation.publishers.user.id') && ${IS_APPROVED}`,
+			isAdminOfCongregation: `auth.id != null && auth.id in data.ref('congregation.publishers.user.id') && ${IS_ADMIN}`,
+			isOwnRecord: "auth.id != null && auth.id in data.ref('publisher.user.id')",
+			// The publisher may only complete an open record, once
+			isCompleting: "data.completed_at == null && request.modifiedFields.all(field, field in ['completed_at'])",
+			// The linked map / publisher belongs to the congregation of the record
+			isSameCongregation: "newData.congregation in linkedData.ref('congregation.id')",
+		},
+		allow: {
+			view: 'isAdminOfCongregation || (isApprovedMember && isOwnRecord)',
+			create: 'isAdminOfCongregation',
+			update: 'isAdminOfCongregation || (isApprovedMember && isOwnRecord && isCompleting)',
+			delete: 'isAdminOfCongregation',
+			link: {
+				congregation: `auth.id != null && auth.id in linkedData.ref('publishers.user.id') && ${IS_ADMIN} && data.congregation == newData.congregation`,
+				map: `auth.id != null && auth.id in linkedData.ref('congregation.publishers.user.id') && ${IS_ADMIN} && isSameCongregation`,
+				publisher: `auth.id != null && auth.id in linkedData.ref('congregation.publishers.user.id') && ${IS_ADMIN} && isSameCongregation`,
+			},
+			unlink: {
+				congregation: 'false',
+				map: 'false',
+				publisher: 'isAdminOfCongregation',
+			},
+		},
+	},
 	phones: {
 		bind: {
 			isApprovedMember: `auth.id != null && auth.id in data.ref('congregation.publishers.user.id') && ${IS_APPROVED}`,

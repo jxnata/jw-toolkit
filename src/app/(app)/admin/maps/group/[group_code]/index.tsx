@@ -107,9 +107,11 @@ const GroupDetail = () => {
 	}
 
 	const assign: SubmitHandler<{ assigned: string }> = async (data) => {
+		const publisher = publishers.find((p) => p.id === data.assigned)
+		if (!publisher || !congregation) return
+
 		try {
-			const mapIds = maps.map((m) => m.id)
-			await mapsService.assignMaps(mapIds, data.assigned)
+			await mapsService.assignMaps(maps, { publisher, congregationId: congregation.id })
 			reset()
 		} catch {
 			Alert.alert('Erro', 'Não foi possível designar os mapas.')

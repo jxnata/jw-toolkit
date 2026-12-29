@@ -1,13 +1,22 @@
 import { BackupData } from '@/interfaces'
 
-// 1.1 added districts and map history; 1.2 added phones
-export const BACKUP_VERSION = '1.2'
+// 1.1 added districts and map history; 1.2 added phones; 1.3 added the assignment history of the maps
+export const BACKUP_VERSION = '1.3'
 export const INVALID_BACKUP_MESSAGE = 'Arquivo de backup inválido'
 
 // Any 1.x file can be restored; a new major version means an incompatible format
 const SUPPORTED_VERSION = /^1\.\d+$/
 
 const isObject = (value: unknown): value is Record<string, unknown> => !!value && typeof value === 'object'
+
+const isDate = (value: unknown) => typeof value === 'string' || typeof value === 'number'
+
+const isHistoryRecord = (value: unknown) =>
+	isObject(value) &&
+	typeof value.publisher_name === 'string' &&
+	isDate(value.assigned_at) &&
+	isDate(value.completed_at) &&
+	(value.previous_visit == null || isDate(value.previous_visit))
 
 const isOptional = (value: unknown, type: 'string' | 'number' | 'boolean') => value === undefined || value === null || typeof value === type
 
@@ -52,6 +61,7 @@ export function validateBackupFile(data: unknown): data is BackupData {
 		)
 			return false
 		if (!isOptional(map.visited, 'string') && typeof map.visited !== 'number') return false
+		if (map.history !== undefined && !(Array.isArray(map.history) && map.history.every(isHistoryRecord))) return false
 	}
 
 	for (const phone of data.phones ?? []) {

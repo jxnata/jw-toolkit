@@ -1,6 +1,8 @@
 import { BackupData, RestoreResult } from '@/interfaces'
 import db from '@/lib/db'
+import { groupBy } from 'lodash'
 import { BACKUP_VERSION } from '@/utils/validate-backup-file'
+import { mapAssignmentsService } from './map-assignments-service'
 import { id } from '@instantdb/react-native'
 
 const BATCH_LIMIT = 25
@@ -42,6 +44,8 @@ class BackupService {
 			city_id: district.city?.id ?? '',
 		}))
 
+		const historyByMap = groupBy(await mapAssignmentsService.fetchCompleted(congregationId), (record) => record.map?.id)
+
 		const maps = (data.maps || []).map((map) => ({
 			id: map.id,
 			name: map.name,
@@ -57,6 +61,12 @@ class BackupService {
 			visited: map.visited ?? null,
 			visited_by: map.visited_by ?? null,
 			city_id: map.city?.id ?? '',
+			history: (historyByMap[map.id] ?? []).map((record) => ({
+				publisher_name: record.publisher_name,
+				assigned_at: record.assigned_at,
+				completed_at: record.completed_at!,
+				previous_visit: record.previous_visit ?? null,
+			})),
 		}))
 
 		const phones = (data.phones || []).map((phone) => ({
@@ -248,11 +258,29 @@ class BackupService {
 				)
 			)
 			createdIds.push(...batch.map((map) => map.newId))
+			await this.restoreHistory(batch, congregationId)
 			done += batch.length
 			onProgress?.(done, validMaps.length)
 		}
 
 		return done
+	}
+
+	// Not linked to the publishers, who may no longer exist: the record keeps their name
+	private async restoreHistory(maps: (BackupData['maps'][number] & { newId: string })[], congregationId: string): Promise<void> {
+		const records = maps.flatMap((map) => (map.history ?? []).map((record) => ({ ...record, mapId: map.newId })))
+
+		for (let i = 0; i < records.length; i += BATCH_LIMIT) {
+			await db.transact(
+				records
+					.slice(i, i + BATCH_LIMIT)
+					.map(({ mapId, previous_visit, ...record }) =>
+						db.tx.map_assignments[id()]
+							.update({ ...record, previous_visit: previous_visit ?? undefined })
+							.link({ map: mapId, congregation: congregationId })
+					)
+			)
+		}
 	}
 
 	// Assignments are not part of the backup, so restored phones come back unassigned
