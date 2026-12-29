@@ -1,19 +1,30 @@
+import Text from '@/components/text'
 import Button from '@/components/button'
+import S13Card from '@/components/s13-card'
+import { FEATURES } from '@/constants/env'
 import { useSession } from '@/contexts/session-provider'
 import useAllMaps from '@/hooks/use-all-maps'
+import { ConfirmRestore, useBackupRestore } from '@/hooks/use-backup-restore'
+import usePhones from '@/hooks/use-phones'
 import { useThemedColors } from '@/hooks/use-themed-colors'
 import { Map } from '@/interfaces'
+import { formatPhone } from '@/utils/phone-number'
+import * as Sharing from 'expo-sharing'
 import { Stack } from 'expo-router'
-import { Download } from 'lucide-react-native'
+import { Download, RotateCcw, Save } from 'lucide-react-native'
 import { useState } from 'react'
-import { ActivityIndicator, Platform, Share, Text, View } from 'react-native'
+import { ActivityIndicator, Alert, ScrollView, View } from 'react-native'
 import { generatePDF } from 'react-native-html-to-pdf'
 
 const ExportMaps = () => {
 	const [generating, setGenerating] = useState(false)
-	const { maps, loading } = useAllMaps()
+	const { maps, loading: mapsLoading } = useAllMaps()
+	const { phones, loading: phonesLoading } = usePhones()
+	const loading = mapsLoading || phonesLoading
+	const hasData = maps.length > 0 || phones.length > 0
 	const { congregation } = useSession()
 	const { colors } = useThemedColors()
+	const { loading: backupLoading, operation, progress, error, createBackup, restoreBackup } = useBackupRestore()
 
 	const createPDF = async () => {
 		if (!congregation) return
@@ -110,6 +121,25 @@ const ExportMaps = () => {
 					`
 					)
 					.join('')}
+				${
+					phones.length > 0
+						? `
+						<div class="section">
+							<h2>Telefones</h2>
+							${phones
+								.map(
+									(phone, index) => `
+								<div class="card">
+									<span class="index">${index + 1}</span>
+									<h3>${formatPhone(phone.number)}</h3>
+								</div>
+							`
+								)
+								.join('')}
+						</div>
+					`
+						: ''
+				}
 			</body>
 			</html>
 		`
@@ -121,10 +151,10 @@ const ExportMaps = () => {
 				base64: true,
 			})
 
-			await Share.share({
-				url: Platform.OS === 'ios' ? file.filePath : `file://${file.filePath}`,
-				title: 'Compartilhar PDF',
-				message: `Mapas da congregação ${congregation.name}`,
+			await Sharing.shareAsync(`file://${file.filePath}`, {
+				mimeType: 'application/pdf',
+				dialogTitle: 'Compartilhar PDF',
+				UTI: 'com.adobe.pdf',
 			})
 		} catch (error) {
 			console.error('Erro ao gerar PDF:', error)
@@ -133,36 +163,98 @@ const ExportMaps = () => {
 		}
 	}
 
+	const confirmRestore: ConfirmRestore = (backup) =>
+		new Promise((resolve) => {
+			const historyWarning = backup.maps.some((map) => map.history)
+				? ''
+				: '\n\nEste backup não inclui o histórico de designações: o histórico atual, usado no S-13, será perdido.'
+			Alert.alert(
+				'Confirmar restauração',
+				(backup.phones
+					? `O backup contém ${backup.cities.length} cidade(s), ${backup.districts.length} bairro(s), ${backup.maps.length} mapa(s) e ${backup.phones.length} telefone(s). Todas as cidades, bairros, mapas e telefones atuais serão substituídos e as designações atuais serão perdidas. Esta ação não pode ser desfeita. Deseja continuar?`
+					: `O backup contém ${backup.cities.length} cidade(s), ${backup.districts.length} bairro(s) e ${backup.maps.length} mapa(s). Todas as cidades, bairros e mapas atuais serão substituídos e as designações atuais serão perdidas. Os telefones atuais serão mantidos, pois este backup não inclui telefones. Esta ação não pode ser desfeita. Deseja continuar?`) +
+					historyWarning,
+				[
+					{ text: 'Cancelar', style: 'cancel', onPress: () => resolve(false) },
+					{ text: 'Restaurar', style: 'destructive', onPress: () => resolve(true) },
+				],
+				{ cancelable: true, onDismiss: () => resolve(false) }
+			)
+		})
+
 	return (
-		<View className="flex">
+		<View className="flex-1 bg-background">
 			<Stack.Screen options={{ title: 'Exportar Mapas' }} />
-			<View className="flex h-full w-full bg-background p-4">
-				{loading && (
-					<View className="flex-1 items-center justify-center">
-						<View className="items-center">
-							<ActivityIndicator size="large" color={colors.primary[600]} />
-							<Text className="py-2.5 font-medium text-foreground">Carregando mapas...</Text>
+			<ScrollView contentContainerStyle={{ padding: 16 }}>
+				{/* Card 1 - Export PDF */}
+				<View className="mb-4 rounded-xl border border-border bg-card p-4">
+					<Text className="mb-1 font-semibold text-foreground">Exportar PDF</Text>
+					<Text className="mb-4 font-regular text-sm text-foreground opacity-80">
+						Exporta todos os mapas e telefones da congregação em formato PDF
+					</Text>
+					{loading && (
+						<View className="items-center py-2">
+							<ActivityIndicator size="small" color={colors.accent} />
+							<Text className="mt-1 font-medium text-sm text-foreground">Carregando dados...</Text>
 						</View>
-					</View>
-				)}
-				{!loading && maps.length === 0 && (
-					<View className="flex-1 items-center justify-center py-8">
-						<Text className="font-light text-foreground opacity-80">Não há mapas para exportar.</Text>
-					</View>
-				)}
-				{!loading && maps.length > 0 && (
-					<View className="flex-1 items-center justify-center">
-						<Text className="mb-5 py-2.5 text-center font-medium text-foreground">
-							{maps.length} mapas encontrados. Pressione o botão abaixo para exportar em PDF.
-						</Text>
-						<View className="w-full">
-							<Button loading={loading || generating} onPress={createPDF} left={<Download size={20} color="white" />}>
-								Exportar
+					)}
+					{!loading && !hasData && <Text className="text-sm text-foreground opacity-80">Não há mapas para exportar.</Text>}
+					{!loading && hasData && (
+						<Button
+							loading={generating}
+							onPress={createPDF}
+							left={!generating ? <Download size={20} color="white" /> : undefined}>
+							Exportar
+						</Button>
+					)}
+				</View>
+
+				<S13Card />
+
+				{FEATURES.backup && (
+					<>
+						{/* Card 2 - Backup */}
+						<View className="mb-4 rounded-xl border border-border bg-card p-4">
+							<Text className="mb-1 font-semibold text-foreground">Backup</Text>
+							<Text className="mb-4 text-sm text-foreground opacity-80">
+								Salva todas as cidades, bairros, mapas e telefones em um arquivo .json que pode ser restaurado
+								posteriormente
+							</Text>
+							<Button
+								loading={operation === 'backup'}
+								disabled={backupLoading}
+								onPress={createBackup}
+								left={!backupLoading ? <Save size={20} color="white" /> : undefined}>
+								Fazer Backup
 							</Button>
+							{error?.operation === 'backup' && <Text className="mt-2 text-sm text-negative">{error.message}</Text>}
 						</View>
-					</View>
+
+						{/* Card 3 - Restore */}
+						<View className="mb-4 rounded-xl border border-border bg-card p-4">
+							<Text className="mb-1 font-semibold text-foreground">Restaurar Backup</Text>
+							<Text className="mb-3 text-sm text-negative">
+								Atenção: esta ação não pode ser desfeita. Todos os dados atuais serão substituídos pelo backup.
+							</Text>
+							{operation === 'restore' && progress && (
+								<View className="mb-3 flex-row items-center gap-2">
+									<ActivityIndicator size="small" color={colors.accent} />
+									<Text className="text-sm text-foreground">{progress}</Text>
+								</View>
+							)}
+							<Button
+								variant="danger"
+								loading={operation === 'restore' && !progress}
+								disabled={backupLoading}
+								onPress={() => restoreBackup(confirmRestore)}
+								left={!backupLoading ? <RotateCcw size={20} color={colors.negative} /> : undefined}>
+								Restaurar
+							</Button>
+							{error?.operation === 'restore' && <Text className="mt-2 text-sm text-negative">{error.message}</Text>}
+						</View>
+					</>
 				)}
-			</View>
+			</ScrollView>
 		</View>
 	)
 }

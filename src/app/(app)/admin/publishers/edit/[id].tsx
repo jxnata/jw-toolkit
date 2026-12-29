@@ -1,3 +1,4 @@
+import FormScreen from '@/components/form-screen'
 import Button from '@/components/button'
 import Dropdown from '@/components/dropdown'
 import IconButton from '@/components/icon-button'
@@ -9,7 +10,7 @@ import { error, success } from '@/messages/edit'
 import { publishersService } from '@/services/instantdb'
 import { Stack, router, useLocalSearchParams } from 'expo-router'
 import { Controller, SubmitHandler, useForm } from 'react-hook-form'
-import { Alert, KeyboardAvoidingView, Platform, View } from 'react-native'
+import { Alert, View } from 'react-native'
 
 import { Publisher } from '@/interfaces'
 import { Save, Trash } from 'lucide-react-native'
@@ -63,45 +64,38 @@ const EditPublisher = () => {
 		])
 
 	return (
-		<View className="flex-1">
-			<KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
-				<Stack.Screen options={{ title: 'Editar Publicador' }} />
-				<View className="flex h-full w-full bg-background px-4 py-2">
-					<Controller
-						control={control}
-						rules={{ required: true }}
-						name="name"
-						render={({ field: { onChange, onBlur, value } }) => (
-							<Input placeholder="Nome do publicador" label="Nome" onBlur={onBlur} onChangeText={onChange} value={value} />
-						)}
+		<FormScreen>
+			<Stack.Screen options={{ title: 'Editar Publicador' }} />
+			<Controller
+				control={control}
+				rules={{ required: true }}
+				name="name"
+				render={({ field: { onChange, onBlur, value } }) => (
+					<Input placeholder="Nome do publicador" label="Nome" onBlur={onBlur} onChangeText={onChange} value={value} />
+				)}
+			/>
+			<Controller
+				control={control}
+				name="level"
+				render={({ field: { onChange, value } }) => (
+					<Dropdown
+						label="Nível de acesso"
+						selectedValue={value}
+						options={levelOptions}
+						placeholder="Selecione o nível"
+						onValueChange={onChange}
 					/>
-					<Controller
-						control={control}
-						name="level"
-						render={({ field: { onChange, value } }) => (
-							<Dropdown
-								label="Nível de acesso"
-								selectedValue={value}
-								options={levelOptions}
-								placeholder="Selecione o nível"
-								onValueChange={onChange}
-							/>
-						)}
-					/>
-					<View className="mt-5 flex-row gap-2.5">
-						<View className="flex-1">
-							<Button
-								loading={formState.isSubmitting}
-								onPress={handleSubmit(save)}
-								left={<Save size={16} color={colors.foreground} />}>
-								Atualizar
-							</Button>
-						</View>
-						<IconButton icon={<Trash size={16} color={colors.danger[600]} />} onPress={showDeleteAlert} />
-					</View>
+				)}
+			/>
+			<View className="mt-5 flex-row gap-2.5">
+				<View className="flex-1">
+					<Button loading={formState.isSubmitting} onPress={handleSubmit(save)} left={<Save size={18} color="white" />}>
+						Atualizar
+					</Button>
 				</View>
-			</KeyboardAvoidingView>
-		</View>
+				<IconButton icon={<Trash size={22} color={colors.negative} />} onPress={showDeleteAlert} />
+			</View>
+		</FormScreen>
 	)
 }
 

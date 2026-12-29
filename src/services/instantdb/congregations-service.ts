@@ -5,26 +5,30 @@ import { id } from '@instantdb/react-native'
 export interface CreateCongregationInput {
 	name: string
 	enabled?: boolean
-}
-
-export interface CongregationResponse {
-	data: Congregation | null
-	error: string | null
-}
-
-export interface CongregationsResponse {
-	data: Congregation[] | null
-	error: string | null
+	creatorId: string
 }
 
 class CongregationsService {
-	async createCongregation(input: CreateCongregationInput): Promise<void> {
+	async createCongregation(input: CreateCongregationInput): Promise<string> {
+		const congregationId = id()
 		const congregationData: Omit<Congregation, 'id'> = {
 			name: input.name,
 			enabled: input.enabled,
 		}
 
-		await db.transact(db.tx.congregations[id()].update(congregationData))
+		// The creator is the only user allowed to become the first admin of the congregation (see instant.perms.ts)
+		await db.transact(db.tx.congregations[congregationId].update(congregationData).link({ creator: input.creatorId }))
+		return congregationId
+	}
+
+	async isCreator(congregationId: string, userId: string): Promise<boolean> {
+		const { data } = await db.queryOnce({
+			congregations: {
+				$: { where: { id: congregationId } },
+				creator: {},
+			},
+		})
+		return data.congregations[0]?.creator?.id === userId
 	}
 
 	async updateCongregation(congregationId: string, updates: Partial<Congregation>): Promise<void> {

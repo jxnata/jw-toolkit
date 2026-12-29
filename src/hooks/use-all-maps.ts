@@ -12,14 +12,14 @@ const useAllMaps = ({ search, enabled = true }: Props = {}) => {
 	const active = enabled && congregation
 
 	const whereConditions: any = {
-		congregation: congregation ? congregation.id : null,
+		congregation: congregation!.id,
 	}
 
 	if (search) {
 		whereConditions.or = [
-			{ name: { $like: `%${search}%` } },
-			{ district: { $like: `%${search}%` } },
-			{ address: { $like: `%${search}%` } },
+			{ name: { $ilike: `%${search}%` } },
+			{ district: { $ilike: `%${search}%` } },
+			{ address: { $ilike: `%${search}%` } },
 		]
 	}
 
@@ -41,7 +41,6 @@ const useAllMaps = ({ search, enabled = true }: Props = {}) => {
 		maps: data?.maps || [],
 		loading: isLoading,
 		error,
-		mutate: () => {},
 	}
 }
 

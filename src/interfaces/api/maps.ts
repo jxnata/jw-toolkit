@@ -31,3 +31,4 @@ export type RemoveMapReq = string
 export type RemoveMapRes = {
 	map: string
 }
+

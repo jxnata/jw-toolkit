@@ -7,23 +7,15 @@ export interface CreateDistrictInput {
 	cityId: string
 }
 
-export interface DistrictResponse {
-	data: District | null
-	error: string | null
-}
-
-export interface DistrictsResponse {
-	data: District[] | null
-	error: string | null
-}
-
 class DistrictsService {
-	async createDistrict(input: CreateDistrictInput): Promise<void> {
+	async createDistrict(input: CreateDistrictInput): Promise<string> {
+		const districtId = id()
 		const districtData = {
 			name: input.name,
 		}
 
-		await db.transact(db.tx.districts[id()].update(districtData).link({ city: input.cityId }))
+		await db.transact(db.tx.districts[districtId].update(districtData).link({ city: input.cityId }))
+		return districtId
 	}
 
 	async updateDistrict(districtId: string, updates: Partial<District>): Promise<void> {

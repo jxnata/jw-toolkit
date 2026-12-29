@@ -1,53 +1,48 @@
 import { Loading } from '@/components/loading'
 import LocationRequest from '@/components/location-request'
 import { useSession } from '@/contexts/session-provider'
-import { useThemedColors } from '@/hooks/use-themed-colors'
-import { NativeStackNavigationOptions } from '@react-navigation/native-stack'
-import { useForegroundPermissions } from 'expo-location'
+import { useLocation } from '@/hooks/use-location'
+import { useStackOptions } from '@/hooks/use-stack-options'
 import { Stack } from 'expo-router'
+import { View } from 'react-native'
 
 export default function Layout() {
-	const { congregation, current } = useSession()
-	const [status] = useForegroundPermissions()
-	const { colors } = useThemedColors()
+	const { congregation, current, type, pending } = useSession()
+	const { hasPermission, permissionChecked } = useLocation()
+	const screenOptions = useStackOptions()
 
-	const screenOptions: NativeStackNavigationOptions = {
-		headerStyle: { backgroundColor: colors.background },
-		headerShadowVisible: false,
-		headerTintColor: colors.foreground,
-		headerTitleStyle: { fontFamily: 'urbanist-bold' },
-		headerBackButtonDisplayMode: 'generic',
-		headerTitleAlign: 'center',
-		contentStyle: { backgroundColor: colors.background },
-	}
+	if (!current || !permissionChecked) return <Loading />
 
-	if (!current) return <Loading />
-
-	if (status) {
-		if (!status.granted) {
-			return <LocationRequest />
-		}
-	}
-
-	if (!congregation)
-		return (
-			<Stack screenOptions={screenOptions}>
-				<Stack.Screen name="select-congregation" options={{ presentation: 'modal' }} />
-				<Stack.Screen name="add-congregation" options={{ presentation: 'modal' }} />
-			</Stack>
-		)
-
+	// The Stack must stay mounted once rendered: swapping it for the permission screen and mounting it
+	// again crashes react-native-screens on Android ("The specified child already has a parent").
 	return (
-		<Stack screenOptions={screenOptions}>
-			<Stack.Screen name="index" />
-			<Stack.Screen name="admin/me" options={{ presentation: 'modal' }} />
-			<Stack.Screen name="publisher/me" options={{ presentation: 'modal' }} />
-			<Stack.Screen name="publisher/assignment/[id]" options={{ presentation: 'modal', headerShown: false }} />
-			<Stack.Screen name="admin/my-assignments/[id]" options={{ presentation: 'modal', headerShown: false }} />
-			<Stack.Screen name="select-congregation" options={{ presentation: 'modal' }} />
-			<Stack.Screen name="limit-alert" options={{ presentation: 'modal' }} />
-			<Stack.Screen name="privacy-policy" options={{ presentation: 'modal' }} />
-			<Stack.Screen name="privacy-blocked" options={{ presentation: 'modal' }} />
-		</Stack>
+		<View className="flex-1">
+			<Stack screenOptions={screenOptions}>
+				<Stack.Protected guard={!!congregation && type === 'publisher' && !pending}>
+					<Stack.Screen options={{ headerShown: false }} name="publisher" />
+				</Stack.Protected>
+
+				<Stack.Protected guard={pending}>
+					<Stack.Screen options={{ headerShown: false }} name="pending" />
+				</Stack.Protected>
+
+				<Stack.Protected guard={!!congregation && type === 'admin'}>
+					<Stack.Screen options={{ headerShown: false }} name="admin" />
+				</Stack.Protected>
+
+				<Stack.Screen name="select-congregation" options={{ ...screenOptions, presentation: 'modal' }} />
+				<Stack.Screen name="limit-alert" options={{ ...screenOptions, presentation: 'modal' }} />
+				<Stack.Screen name="privacy-policy" options={{ ...screenOptions, presentation: 'modal' }} />
+				<Stack.Screen name="edit-profile" options={{ ...screenOptions, presentation: 'modal' }} />
+				<Stack.Screen name="privacy-blocked" options={{ ...screenOptions, presentation: 'modal' }} />
+				<Stack.Screen name="subscription" options={{ ...screenOptions, presentation: 'modal' }} />
+			</Stack>
+
+			{!hasPermission && (
+				<View className="absolute inset-0 bg-background">
+					<LocationRequest />
+				</View>
+			)}
+		</View>
 	)
 }

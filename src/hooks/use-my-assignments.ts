@@ -1,6 +1,7 @@
 import { useSession } from '@/contexts/session-provider'
 import { Map } from '@/interfaces'
 import db from '@/lib/db'
+import { groupMaps, MapGroup } from '@/utils/group-maps'
 
 type Props = {
 	enabled?: boolean
@@ -25,13 +26,18 @@ const useMyAssignments = ({ enabled = true }: Props = {}) => {
 						},
 						city: {},
 						assigned: {},
+						history: { $: { where: { completed_at: { $isNull: true } } } },
 					},
 				}
 			: null
 	)
 
+	const assignments: Map[] = (data?.maps as Map[]) || []
+	const grouped: MapGroup[] = groupMaps(assignments)
+
 	return {
-		assignments: (data?.maps as Map[]) || [],
+		assignments,
+		grouped,
 		loading: isLoading,
 		error,
 		mutate: () => {},

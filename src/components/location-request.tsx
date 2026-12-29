@@ -1,49 +1,31 @@
-import { PermissionStatus, requestForegroundPermissionsAsync } from 'expo-location'
-import { Redirect } from 'expo-router'
-import { useEffect, useState } from 'react'
-import { Linking, Pressable, SafeAreaView, Text, View } from 'react-native'
+import Text from '@/components/text'
+import Button from '@/components/button'
+import { useLocation } from '@/hooks/use-location'
+import { Linking, ScrollView } from 'react-native'
+import { SafeAreaView } from 'react-native-safe-area-context'
 
 const LocationRequest = () => {
-	const [status, setStatus] = useState<PermissionStatus | null>(null)
-
-	useEffect(() => {
-		const checkPermissionStatus = async () => {
-			const { status: newStatus } = await requestForegroundPermissionsAsync()
-			setStatus(newStatus)
-		}
-		checkPermissionStatus()
-	}, [status])
-
-	if (status) {
-		if (status === PermissionStatus.GRANTED) {
-			return <Redirect href="/" />
-		}
-	}
+	const { canAskAgain, getLocation } = useLocation()
 
 	const requestLocationPermission = async () => {
-		if (!status) return
-		if (status === PermissionStatus.DENIED) {
+		if (!canAskAgain) {
 			Linking.openSettings()
 			return
 		}
 
-		requestForegroundPermissionsAsync()
+		await getLocation()
 	}
 
 	return (
-		<SafeAreaView className="flex h-full w-full bg-background">
-			<View className="items-center p-2.5">
-				<Text className="py-5 font-bold text-[17px] text-foreground">Localização</Text>
-				<Text className="pb-5 font-medium text-[15px] text-foreground">
+		<SafeAreaView className="flex-1 bg-background">
+			<ScrollView contentContainerClassName="grow justify-center gap-6 p-6">
+				<Text className="text-center font-bold text-2xl text-foreground">Localização</Text>
+				<Text className="text-center font-medium text-foreground">
 					É preciso permitir a leitura da sua localização para usar o aplicativo. Essa informação não é salva fora desse
 					dispositivo.
 				</Text>
-				<Pressable
-					onPress={requestLocationPermission}
-					className="mb-[15px] flex w-full flex-row items-center justify-center gap-[5px] rounded-xl bg-primary-600 p-5 text-[15px]">
-					<Text className="font-bold text-[15px] text-white">Continuar</Text>
-				</Pressable>
-			</View>
+				<Button onPress={requestLocationPermission}>Continuar</Button>
+			</ScrollView>
 		</SafeAreaView>
 	)
 }

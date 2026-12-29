@@ -1,3 +1,4 @@
+import Text from '@/components/text'
 import Button from '@/components/button'
 import Input from '@/components/input'
 import { useSession } from '@/contexts/session-provider'
@@ -5,18 +6,19 @@ import { storage } from '@/database'
 import useCongregations from '@/hooks/use-congregations'
 import { useSubscription } from '@/hooks/use-subscription'
 import { useThemedColors } from '@/hooks/use-themed-colors'
+import { congregationsService } from '@/services/instantdb/congregations-service'
 import { publishersService } from '@/services/instantdb/publishers-service'
-import { id } from '@instantdb/react-native'
+import { isOfflineError, OFFLINE_MESSAGE } from '@/utils/is-offline-error'
 import { router, Stack, useLocalSearchParams } from 'expo-router'
 import { CheckCircle2, Circle } from 'lucide-react-native'
-import { useMemo, useState } from 'react'
-import { ActivityIndicator, Alert, FlatList, Pressable, Text, View } from 'react-native'
+import { useState } from 'react'
+import { ActivityIndicator, Alert, FlatList, Pressable, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useDebouncedCallback } from 'use-debounce'
 
 const SelectCongregation = () => {
 	const { initial } = useLocalSearchParams()
-	const { current, logout } = useSession()
+	const { current } = useSession()
 	const [search, setSearch] = useState('')
 	const [debouncedSearch, setDebouncedSearch] = useState('')
 	const [selectedCongregation, setSelectedCongregation] = useState<string | null>((initial as string) || null)
@@ -24,9 +26,7 @@ const SelectCongregation = () => {
 	const { congregations, loading: congregationsLoading } = useCongregations({ search: debouncedSearch })
 	const { isUserSubscribed } = useSubscription()
 
-	const changeCongregationDisabled = useMemo(() => {
-		return isUserSubscribed && !!initial
-	}, [isUserSubscribed, initial])
+	const changeCongregationDisabled = isUserSubscribed && !!initial
 
 	const insets = useSafeAreaInsets()
 	const { colors } = useThemedColors()
@@ -71,39 +71,41 @@ const SelectCongregation = () => {
 				return
 			}
 
-			const isFirstPublisher = await publishersService.checkIsFirstPublisher(selectedCongregation)
+			// Only the user who created the congregation becomes its admin; everyone else waits for approval
+			const isCreator = await congregationsService.isCreator(selectedCongregation, current.id)
 
-			const updates = {
-				level: isFirstPublisher ? 1 : 3,
-				approved: isFirstPublisher,
-			}
+			const publisherId =
+				publisher?.id ??
+				(await publishersService.createPublisher({
+					userId: current.id,
+					name: current.name || current.email || '',
+					level: 3,
+					approved: false,
+				}))
 
-			const links = {
-				user: current.id,
-				congregation: selectedCongregation,
-			}
-
-			// Create/update publisher profile and link to congregation
-			const publisherId = publisher ? publisher.id : id()
-
-			await publishersService.updatePublisher(publisherId, updates, links)
+			await publishersService.joinCongregation(publisherId, selectedCongregation, isCreator)
 
 			// Store congregation info
 			storage.set('congregation.id', selectedCongregation)
 			storage.set('congregation.name', congregation.name)
 			storage.set('user.publisher', publisherId)
 
-			const message = isFirstPublisher
-				? 'Você será um administrador da nova congregação após fazer login novamente.'
-				: 'Você precisará fazer login novamente e ser aprovado por um administrador da nova congregação.'
+			const message = isCreator
+				? 'Você é o administrador da nova congregação.'
+				: 'Um administrador da congregação precisa aprovar seu acesso.'
 
+			// The session updates in real time, so the home route redirects to the right area (or the pending screen)
 			Alert.alert('Sucesso', `Congregação alterada com sucesso! ${message}`, [
 				{
 					text: 'OK',
-					onPress: logout,
+					onPress: () => router.replace('/'),
 				},
 			])
 		} catch (error) {
+			if (isOfflineError(error)) {
+				Alert.alert('Sem conexão', OFFLINE_MESSAGE)
+				return
+			}
 			console.error('Error creating publisher profile:', error)
 			Alert.alert('Erro', 'Ocorreu um erro ao criar o perfil')
 		} finally {
@@ -117,11 +119,11 @@ const SelectCongregation = () => {
 				selectedCongregation === item.id ? 'border-primary' : 'border-transparent'
 			}`}
 			onPress={() => setSelectedCongregation(item.id)}>
-			<Text className={`font-semibold text-base ${selectedCongregation === item.id ? 'text-primary' : 'text-foreground'}`}>
+			<Text className={`flex-1 font-semibold text-base ${selectedCongregation === item.id ? 'text-accent' : 'text-foreground'}`}>
 				{item.name}
 			</Text>
 			{selectedCongregation === item.id ? (
-				<CheckCircle2 size={20} color={colors.primary[600]} />
+				<CheckCircle2 size={20} color={colors.accent} />
 			) : (
 				<Circle size={20} color={colors.foreground + '40'} />
 			)}
@@ -133,7 +135,7 @@ const SelectCongregation = () => {
 			<Stack.Screen options={{ title: 'Selecionar Congregação', presentation: 'modal' }} />
 			{!changeCongregationDisabled ? (
 				<View className="flex-1 px-4">
-					<Text className="mb-3 text-center font-regular text-lg text-foreground">Selecione sua congregação para continuar</Text>
+					<Text className="mb-3 text-center font-medium text-base text-foreground">Selecione sua congregação para continuar</Text>
 
 					<Input
 						placeholder="Buscar congregação..."
@@ -148,7 +150,7 @@ const SelectCongregation = () => {
 						</View>
 					) : congregations.length === 0 ? (
 						<View className="flex-1 items-center justify-center">
-							<Text className="text-center font-regular text-foreground opacity-70">
+							<Text className="text-center font-regular text-foreground opacity-80">
 								{debouncedSearch ? 'Nenhuma congregação encontrada' : 'Carregando congregações...'}
 							</Text>
 						</View>
@@ -163,7 +165,7 @@ const SelectCongregation = () => {
 						/>
 					)}
 
-					<View className="gap-4 pb-4" style={{ paddingBottom: insets.bottom + 16 }}>
+					<View className="gap-2 pt-3" style={{ paddingBottom: insets.bottom + 16 }}>
 						{!initial && (
 							<Button variant="link" onPress={() => router.push('/add-congregation')}>
 								Criar nova congregação

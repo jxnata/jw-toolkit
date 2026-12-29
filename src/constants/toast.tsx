@@ -1,41 +1,20 @@
-import { colors } from '@/utils/color-theme'
-import { BaseToast, ErrorToast, ToastConfig } from 'react-native-toast-message'
+import Text from '@/components/text'
+import { View } from 'react-native'
+import { ToastConfig, ToastConfigParams } from 'react-native-toast-message'
 
-export const configToast = (scheme: 'light' | 'dark'): ToastConfig => {
-	return {
-		success: (props) => (
-			<BaseToast
-				{...props}
-				style={{ borderLeftColor: colors.success[500], backgroundColor: colors.success[600] }}
-				text1Style={{
-					fontSize: 17,
-					fontFamily: 'urbanist-bold',
-					color: colors.success[100],
-				}}
-				text2Style={{
-					fontSize: 15,
-					fontFamily: 'urbanist-regular',
-					color: colors.success[100],
-				}}
-				text2NumberOfLines={3}
-			/>
-		),
-		error: (props) => (
-			<ErrorToast
-				{...props}
-				style={{ borderLeftColor: colors.danger[500], backgroundColor: colors.danger[600] }}
-				text1Style={{
-					fontSize: 17,
-					fontFamily: 'urbanist-bold',
-					color: colors.danger[100],
-				}}
-				text2Style={{
-					fontSize: 15,
-					fontFamily: 'urbanist-regular',
-					color: colors.danger[100],
-				}}
-				text2NumberOfLines={3}
-			/>
-		),
-	}
+// The library's own toasts have a fixed height, which cuts the text when the system font is big
+const renderToast = (color: string) => {
+	const AppToast = ({ text1, text2 }: ToastConfigParams<unknown>) => (
+		<View accessibilityRole="alert" className={`mx-4 self-stretch rounded-2xl px-5 py-4 ${color}`}>
+			{!!text1 && <Text className="font-bold text-white">{text1}</Text>}
+			{!!text2 && <Text className="font-medium text-sm text-white">{text2}</Text>}
+		</View>
+	)
+	return AppToast
 }
+
+export const configToast = (): ToastConfig => ({
+	success: renderToast('bg-success-700'),
+	error: renderToast('bg-danger-700'),
+	info: renderToast('bg-stone-700'),
+})

@@ -3,15 +3,10 @@
 		"name": "LS Mapas",
 		"slug": "jw-toolkit",
 		"scheme": "jw-toolkit",
-		"version": "1.2.0",
+		"version": "1.9.0",
 		"orientation": "portrait",
 		"icon": "./src/assets/icon.png",
 		"userInterfaceStyle": "automatic",
-		"splash": {
-			"image": "./src/assets/splash.png",
-			"resizeMode": "cover",
-			"backgroundColor": "#D08129"
-		},
 		"assetBundlePatterns": ["**/*"],
 		"ios": {
 			"supportsTablet": false,
@@ -28,7 +23,6 @@
 			}
 		},
 		"android": {
-			"edgeToEdgeEnabled": true,
 			"adaptiveIcon": {
 				"foregroundImage": "./src/assets/adaptive-icon.png",
 				"backgroundColor": "#D08129"
@@ -47,7 +41,7 @@
 			],
 			"config": {
 				"googleMaps": {
-					"apiKey": "process.env.GOOGLE_MAPS_API_KEY"
+					"apiKey": "AIzaSyBJJ6XnME22X2XA14CeyigGChZpijG15b0"
 				}
 			}
 		},
@@ -60,6 +54,34 @@
 			"expo-font",
 			"expo-apple-authentication",
 			"expo-notifications",
+			"expo-sharing",
+			"expo-status-bar",
+			"./plugins/with-pods-deployment-target",
+			[
+				"expo-build-properties",
+				{
+					"ios": {
+						"useFrameworks": "static"
+					},
+					"android": {
+						"enableMinifyInReleaseBuilds": false
+					}
+				}
+			],
+			[
+				"expo-splash-screen",
+				{
+					"image": "./src/assets/icon.png",
+					"resizeMode": "contain",
+					"backgroundColor": "#D08129"
+				}
+			],
+			[
+				"react-native-maps",
+				{
+					"androidGoogleMapsApiKey": "AIzaSyBJJ6XnME22X2XA14CeyigGChZpijG15b0"
+				}
+			],
 			[
 				"@react-native-google-signin/google-signin",
 				{
@@ -67,16 +89,17 @@
 				}
 			],
 			[
-				"expo-build-properties",
+				"@sentry/react-native/expo",
 				{
-					"ios": {
-						"useFrameworks": "static"
-					}
+					"url": "https://sentry.io/",
+					"project": "ls-mapas",
+					"organization": "jonata-oliveira-0u"
 				}
 			]
 		],
 		"experiments": {
-			"tsconfigPaths": true
+			"tsconfigPaths": true,
+			"reactCompiler": true
 		},
 		"extra": {
 			"router": {
@@ -86,6 +109,12 @@
 				"projectId": "fd11d33c-dc78-4e42-8f4f-71f7de1cd229"
 			}
 		},
-		"owner": "jxnata"
+		"owner": "jxnata",
+		"runtimeVersion": {
+			"policy": "appVersion"
+		},
+		"updates": {
+			"url": "https://u.expo.dev/fd11d33c-dc78-4e42-8f4f-71f7de1cd229"
+		}
 	}
 }

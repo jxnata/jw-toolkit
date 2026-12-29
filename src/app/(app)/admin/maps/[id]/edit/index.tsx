@@ -1,8 +1,9 @@
+import FormScreen from '@/components/form-screen'
 import Button from '@/components/button'
 import Dropdown from '@/components/dropdown'
 import Input from '@/components/input'
 import SelectLocation from '@/components/select-location'
-import { STATUS_LIST } from '@/constants/content'
+import { TAG_OPTIONS } from '@/constants/status-options'
 import useCities from '@/hooks/use-cities'
 import { useThemedColors } from '@/hooks/use-themed-colors'
 import { Map } from '@/interfaces'
@@ -11,38 +12,41 @@ import { error, success } from '@/messages/edit'
 import { mapsService } from '@/services/instantdb'
 import { getCoordinates } from '@/utils/get-coordinates'
 import { getMapRegion } from '@/utils/get-map-region'
+import { mapNameRules } from '@/utils/map-name-rules'
 import { setCoordinates } from '@/utils/set-coordinates'
 import { Stack, router, useLocalSearchParams } from 'expo-router'
 import { MapPinPlus } from 'lucide-react-native'
-import { useMemo, useState } from 'react'
-import { Controller, SubmitHandler, useForm } from 'react-hook-form'
-import { KeyboardAvoidingView, Modal, Platform, ScrollView, TouchableOpacity, View } from 'react-native'
+import { useEffect, useState } from 'react'
+import { Controller, SubmitHandler, useForm, useWatch } from 'react-hook-form'
+import { Modal, TouchableOpacity, View } from 'react-native'
 
 const EditMap = () => {
 	const [modalVisible, setModalVisible] = useState(false)
 	const { data } = useLocalSearchParams()
 	const params = JSON.parse((data as string) || '{}') as Map
 	const { cities } = useCities()
-	const citiesList = useMemo(() => cities.map((c) => ({ label: c.name, value: c.id })), [cities])
+	const citiesList = cities.map((c) => ({ label: c.name, value: c.id }))
 	const { colors } = useThemedColors()
-	const defaultValues: EditMapReq | undefined = useMemo(
-		() =>
-			params
-				? {
-						name: params.name,
-						address: params.address,
-						district: params.district,
-						details: params.details,
-						city: params.city.id,
-						coordinates: getCoordinates([params.lat, params.lng]),
-						tag: params.tag,
-					}
-				: undefined,
-		[params]
-	)
+	const defaultValues: EditMapReq | undefined = params
+		? {
+				name: params.name,
+				address: params.address,
+				district: params.district,
+				details: params.details,
+				city: params.city.id,
+				coordinates: getCoordinates([params.lat, params.lng]),
+				tag: params.tag,
+			}
+		: undefined
 
-	const { control, formState, handleSubmit, setValue, watch } = useForm<EditMapReq>({ defaultValues })
-	const coordinates = watch('coordinates')
+	const { control, formState, handleSubmit, setValue, trigger } = useForm<EditMapReq>({ mode: 'onChange', defaultValues })
+
+	// Maps saved before the rule may have no number: show why the save button is disabled
+	useEffect(() => {
+		trigger('name')
+	}, [trigger])
+
+	const coordinates = useWatch({ control, name: 'coordinates' })
 
 	const toggleMap = () => {
 		setModalVisible((old) => !old)
@@ -81,18 +85,80 @@ const EditMap = () => {
 	}
 
 	return (
-		<View className="flex-1 bg-background">
+		<FormScreen>
 			<Stack.Screen options={{ title: 'Editar Mapa' }} />
-			<KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
-				<ScrollView bounces={false} showsVerticalScrollIndicator={false} contentContainerClassName="p-3 w-full">
+			<Controller
+				control={control}
+				rules={mapNameRules}
+				name="name"
+				render={({ field: { onChange, onBlur, value }, fieldState }) => (
+					<Input
+						label="Número do Mapa"
+						placeholder="Ex: Mapa 12"
+						onBlur={onBlur}
+						onChangeText={onChange}
+						value={value}
+						error={fieldState.error}
+						editable={!formState.isSubmitting}
+					/>
+				)}
+			/>
+			<Controller
+				control={control}
+				rules={{ required: true }}
+				name="address"
+				render={({ field: { onChange, onBlur, value } }) => (
+					<Input
+						label="Endereço"
+						placeholder="Endereço"
+						onBlur={onBlur}
+						onChangeText={onChange}
+						value={value}
+						editable={!formState.isSubmitting}
+					/>
+				)}
+			/>
+			<Controller
+				control={control}
+				rules={{ required: false }}
+				name="district"
+				render={({ field: { onChange, onBlur, value } }) => (
+					<Input
+						label="Bairro"
+						placeholder="Bairro"
+						onBlur={onBlur}
+						onChangeText={onChange}
+						value={value}
+						editable={!formState.isSubmitting}
+					/>
+				)}
+			/>
+			<Controller
+				control={control}
+				rules={{ required: false }}
+				name="details"
+				render={({ field: { onChange, onBlur, value } }) => (
+					<Input
+						label="Detalhes"
+						placeholder="Detalhes ou observações"
+						onBlur={onBlur}
+						onChangeText={onChange}
+						value={value}
+						editable={!formState.isSubmitting}
+					/>
+				)}
+			/>
+			<View className="flex-row items-end gap-2">
+				<View className="flex-1">
 					<Controller
 						control={control}
 						rules={{ required: true }}
-						name="name"
+						name="coordinates"
 						render={({ field: { onChange, onBlur, value } }) => (
 							<Input
-								label="Nome"
-								placeholder="Nome do mapa"
+								label="Coordenadas"
+								defaultValue={value}
+								placeholder="Coordenadas"
 								onBlur={onBlur}
 								onChangeText={onChange}
 								value={value}
@@ -100,115 +166,54 @@ const EditMap = () => {
 							/>
 						)}
 					/>
-					<Controller
-						control={control}
-						rules={{ required: true }}
-						name="address"
-						render={({ field: { onChange, onBlur, value } }) => (
-							<Input
-								label="Endereço"
-								placeholder="Endereço"
-								onBlur={onBlur}
-								onChangeText={onChange}
-								value={value}
-								editable={!formState.isSubmitting}
-							/>
-						)}
+				</View>
+				<TouchableOpacity
+					onPress={toggleMap}
+					accessibilityLabel="Selecionar no mapa"
+					className="mb-3 size-[54px] items-center justify-center rounded-xl border border-border bg-card">
+					<MapPinPlus size={24} color={colors.accent} />
+				</TouchableOpacity>
+			</View>
+			<Controller
+				control={control}
+				rules={{ required: true }}
+				name="city"
+				render={({ field: { onChange, onBlur, value } }) => (
+					<Dropdown
+						label="Cidade"
+						placeholder="Selecione uma cidade..."
+						options={citiesList}
+						selectedValue={value}
+						onValueChange={onChange}
 					/>
-					<Controller
-						control={control}
-						rules={{ required: false }}
-						name="district"
-						render={({ field: { onChange, onBlur, value } }) => (
-							<Input
-								label="Bairro"
-								placeholder="Bairro"
-								onBlur={onBlur}
-								onChangeText={onChange}
-								value={value}
-								editable={!formState.isSubmitting}
-							/>
-						)}
+				)}
+			/>
+			<Controller
+				control={control}
+				name="tag"
+				rules={{ required: false }}
+				render={({ field: { onChange, onBlur, value } }) => (
+					<Dropdown
+						label="Status"
+						placeholder="Selecione um status..."
+						options={TAG_OPTIONS}
+						selectedValue={value}
+						onValueChange={onChange}
 					/>
-					<Controller
-						control={control}
-						rules={{ required: false }}
-						name="details"
-						render={({ field: { onChange, onBlur, value } }) => (
-							<Input
-								label="Detalhes"
-								placeholder="Detalhes ou observações"
-								onBlur={onBlur}
-								onChangeText={onChange}
-								value={value}
-								editable={!formState.isSubmitting}
-							/>
-						)}
-					/>
-					<View className="flex-row items-end gap-2">
-						<View className="flex-1">
-							<Controller
-								control={control}
-								rules={{ required: true }}
-								name="coordinates"
-								render={({ field: { onChange, onBlur, value } }) => (
-									<Input
-										label="Coordenadas"
-										defaultValue={value}
-										placeholder="Coordenadas"
-										onBlur={onBlur}
-										onChangeText={onChange}
-										value={value}
-										editable={!formState.isSubmitting}
-									/>
-								)}
-							/>
-						</View>
-						<TouchableOpacity onPress={toggleMap} className="mb-3 rounded-lg border border-border bg-card p-3">
-							<MapPinPlus size={24} color={colors.primary[500]} />
-						</TouchableOpacity>
-					</View>
-					<Controller
-						control={control}
-						rules={{ required: true }}
-						name="city"
-						render={({ field: { onChange, onBlur, value } }) => (
-							<Dropdown
-								label="Cidade"
-								placeholder="Selecione uma cidade..."
-								options={citiesList}
-								selectedValue={value}
-								onValueChange={onChange}
-							/>
-						)}
-					/>
-					<Controller
-						control={control}
-						name="tag"
-						rules={{ required: false }}
-						render={({ field: { onChange, onBlur, value } }) => (
-							<Dropdown
-								label="Status"
-								placeholder="Selecione um status..."
-								options={STATUS_LIST}
-								selectedValue={value}
-								onValueChange={onChange}
-							/>
-						)}
-					/>
-					<Modal animationType="slide" transparent visible={modalVisible} onRequestClose={toggleMap}>
-						<SelectLocation
-							onSelect={(coord) => setValue('coordinates', getCoordinates(coord))}
-							onClose={toggleMap}
-							initial={coordinates ? { coordinates: getMapRegion(setCoordinates(coordinates)) } : undefined}
-						/>
-					</Modal>
-					<Button disabled={!formState.isValid} loading={formState.isSubmitting} onPress={handleSubmit(save)} className="mt-4">
-						Salvar
-					</Button>
-				</ScrollView>
-			</KeyboardAvoidingView>
-		</View>
+				)}
+			/>
+
+			<Modal animationType="slide" transparent visible={modalVisible} onRequestClose={toggleMap}>
+				<SelectLocation
+					onSelect={(coord) => setValue('coordinates', getCoordinates(coord))}
+					onClose={toggleMap}
+					initial={coordinates ? { coordinates: getMapRegion(setCoordinates(coordinates)) } : undefined}
+				/>
+			</Modal>
+			<Button disabled={!formState.isValid} loading={formState.isSubmitting} onPress={handleSubmit(save)} className="mt-4">
+				Salvar
+			</Button>
+		</FormScreen>
 	)
 }
 

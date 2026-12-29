@@ -1,18 +1,25 @@
+import { STORAGE_KEYS } from '@/constants/storage-keys'
 import { storage } from '@/database/index'
 import usePublisher from '@/hooks/use-publisher'
 import { Congregation, Publisher } from '@/interfaces'
 import db from '@/lib/db'
 import { publishersService } from '@/services/instantdb/publishers-service'
+import { isOfflineError } from '@/utils/is-offline-error'
+import { isPendingPublisher } from '@/utils/is-pending-publisher'
 import { User as InstantUser } from '@instantdb/react-native'
+import NetInfo from '@react-native-community/netinfo'
 import { GoogleSignin, User } from '@react-native-google-signin/google-signin'
 import { AppleAuthenticationCredential } from 'expo-apple-authentication'
-import { createContext, useContext, useEffect, useMemo } from 'react'
-import { Platform } from 'react-native'
+import * as Sentry from '@sentry/react-native'
+import { createContext, useContext, useEffect } from 'react'
+import { AppState, Platform } from 'react-native'
 import Purchases from 'react-native-purchases'
 
 type LocalSession = {
 	current: (InstantUser & { name: string }) | null
 	type: 'publisher' | 'admin' | null
+	// Joined a congregation but was not approved by an admin yet
+	pending: boolean
 	congregation: Congregation | null
 	publisher: Publisher | null
 	appleAuthentication: (appleRequestResponse: AppleAuthenticationCredential) => Promise<void>
@@ -24,6 +31,7 @@ type LocalSession = {
 const initialState: LocalSession = {
 	current: null,
 	type: null,
+	pending: false,
 	congregation: null,
 	publisher: null,
 	loading: true,
@@ -45,20 +53,13 @@ export function SessionProvider(props: { children: React.ReactNode }) {
 		enabled: !!user,
 	})
 
-	const type = useMemo(() => {
-		if (!publisher) return null
-		return publisher.level === 1 ? 'admin' : 'publisher'
-	}, [publisher])
+	const type = publisher ? (publisher.level === 1 ? 'admin' : 'publisher') : null
 
-	const congregation = useMemo(() => {
-		if (!publisher) return null
-		return publisher.congregation
-	}, [publisher])
+	const congregation = publisher ? publisher.congregation : null
 
-	const isLoadingSession = useMemo(() => {
-		if (!user) return isLoading
-		return isLoading || publisherLoading
-	}, [user, isLoading, publisherLoading])
+	const pending = isPendingPublisher(publisher)
+
+	const isLoadingSession = !user ? isLoading : isLoading || publisherLoading
 
 	async function appleAuthentication(appleRequestResponse: AppleAuthenticationCredential) {
 		try {
@@ -74,7 +75,7 @@ export function SessionProvider(props: { children: React.ReactNode }) {
 			await createPublisherIfNotExists(
 				user.id,
 				appleRequestResponse.fullName
-					? appleRequestResponse.fullName.givenName + ' ' + appleRequestResponse.fullName.familyName
+					? appleRequestResponse.fullName.givenName + ' ' + appleRequestResponse.fullName.familyName || ''
 					: 'Apple User'
 			)
 		} catch (error) {
@@ -97,7 +98,7 @@ export function SessionProvider(props: { children: React.ReactNode }) {
 			await createPublisherIfNotExists(
 				user.id,
 				googleRequestResponse.user
-					? googleRequestResponse.user.givenName + ' ' + googleRequestResponse.user.familyName
+					? googleRequestResponse.user.givenName + ' ' + googleRequestResponse.user.familyName || ''
 					: 'Google User'
 			)
 		} catch (error) {
@@ -128,31 +129,68 @@ export function SessionProvider(props: { children: React.ReactNode }) {
 		await db.auth.signOut()
 
 		// Clear storage
-		storage.remove('congregation.name')
-		storage.remove('congregation.id')
-		storage.remove('user.publisher')
+		storage.remove(STORAGE_KEYS.CONGREGATION_NAME)
+		storage.remove(STORAGE_KEYS.CONGREGATION_ID)
+		storage.remove(STORAGE_KEYS.USER_PUBLISHER)
 	}
 
 	// Initialize session data when user changes
 	useEffect(() => {
+		if (!user) return
+
+		let cancelled = false
+		let synced = false
+		let syncing = false
+
+		// Without connection the values already saved are kept and the sync runs again later
+		const report = (error: unknown) => {
+			if (isOfflineError(error)) return
+			Sentry.captureException(error)
+		}
+
 		const getPublisherInfo = async () => {
-			if (!user) return
+			if (cancelled || synced || syncing) return
+			syncing = true
 
-			await Purchases.logIn(user.id)
+			try {
+				await Purchases.logIn(user.id).catch(report)
 
-			const pub = await publishersService.searchByUserId(user.id)
+				const pub = await publishersService.searchByUserId(user.id)
 
-			if (!pub) return
+				if (cancelled) return
 
-			storage.set('user.publisher', pub.id)
+				synced = true
 
-			if (pub.congregation) {
-				storage.set('congregation.id', pub.congregation.id)
-				storage.set('congregation.name', pub.congregation.name)
+				if (!pub) return
+
+				storage.set(STORAGE_KEYS.USER_PUBLISHER, pub.id)
+
+				if (pub.congregation) {
+					storage.set(STORAGE_KEYS.CONGREGATION_ID, pub.congregation.id)
+					storage.set(STORAGE_KEYS.CONGREGATION_NAME, pub.congregation.name)
+				}
+			} catch (error) {
+				report(error)
+			} finally {
+				syncing = false
 			}
 		}
 
-		if (user) getPublisherInfo()
+		getPublisherInfo()
+
+		const unsubscribeNetInfo = NetInfo.addEventListener((state) => {
+			if (state.isConnected) getPublisherInfo()
+		})
+
+		const appState = AppState.addEventListener('change', (status) => {
+			if (status === 'active') getPublisherInfo()
+		})
+
+		return () => {
+			cancelled = true
+			unsubscribeNetInfo()
+			appState.remove()
+		}
 	}, [user])
 
 	return (
@@ -160,6 +198,7 @@ export function SessionProvider(props: { children: React.ReactNode }) {
 			value={{
 				current: user ? { ...user, name: publisher?.name || '' } : null,
 				type,
+				pending,
 				congregation: congregation || null,
 				publisher: publisher as Publisher,
 				loading: isLoadingSession,

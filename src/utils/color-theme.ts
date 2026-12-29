@@ -52,15 +52,24 @@ const common = {
 const light = {
 	background: '#f2efe6',
 	card: '#eae6da',
-	foreground: '#605b4a',
+	foreground: '#3d392d',
 	border: '#afab9a',
+	// Readable text versions of the brand colors: at least 4.5:1 over background and card
+	accent: '#874617',
+	positive: '#486035',
+	negative: '#913f4d',
+	info: '#075985',
 }
 
 const dark = {
 	background: '#1e1e1d',
 	card: '#302f2e',
-	foreground: '#eae6da',
+	foreground: '#f2efe6',
 	border: '#5b5a52',
+	accent: '#dcb043',
+	positive: '#a3be8c',
+	negative: '#e6a5aa',
+	info: '#7dd3fc',
 }
 
 const toVars = (colors: Record<string, string>) => {

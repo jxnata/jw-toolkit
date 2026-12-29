@@ -1,3 +1,4 @@
+import FormScreen from '@/components/form-screen'
 import Button from '@/components/button'
 import Input from '@/components/input'
 import { useSession } from '@/contexts/session-provider'
@@ -8,7 +9,6 @@ import { citiesService } from '@/services/instantdb'
 import { Stack, router } from 'expo-router'
 import { Save } from 'lucide-react-native'
 import { Controller, SubmitHandler, useForm } from 'react-hook-form'
-import { KeyboardAvoidingView, Platform, View } from 'react-native'
 
 const AddCity = () => {
 	const { congregation } = useSession()
@@ -34,32 +34,24 @@ const AddCity = () => {
 	}
 
 	return (
-		<KeyboardAvoidingView className="flex-1" behavior={Platform.OS === 'ios' ? 'padding' : 'height'}>
+		<FormScreen>
 			<Stack.Screen options={{ title: 'Nova Cidade/Território' }} />
-			<View className="flex h-full w-full bg-background px-4 py-2">
-				<Controller
-					control={control}
-					rules={{ required: true }}
-					name="name"
-					render={({ field: { onChange, onBlur, value } }) => (
-						<Input
-							label="Nome"
-							placeholder="Nome da cidade ou território"
-							onBlur={onBlur}
-							onChangeText={onChange}
-							value={value}
-						/>
-					)}
-				/>
-				<Button
-					disabled={!formState.isValid}
-					loading={formState.isSubmitting}
-					onPress={handleSubmit(save)}
-					left={<Save size={16} color="#ffffff" />}>
-					Salvar
-				</Button>
-			</View>
-		</KeyboardAvoidingView>
+			<Controller
+				control={control}
+				rules={{ required: true }}
+				name="name"
+				render={({ field: { onChange, onBlur, value } }) => (
+					<Input label="Nome" placeholder="Nome da cidade ou território" onBlur={onBlur} onChangeText={onChange} value={value} />
+				)}
+			/>
+			<Button
+				disabled={!formState.isValid}
+				loading={formState.isSubmitting}
+				onPress={handleSubmit(save)}
+				left={<Save size={16} color="#ffffff" />}>
+				Salvar
+			</Button>
+		</FormScreen>
 	)
 }
 

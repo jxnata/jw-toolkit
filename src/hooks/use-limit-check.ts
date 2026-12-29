@@ -1,45 +1,55 @@
 import { useSession } from '@/contexts/session-provider'
 import { useLimits } from '@/hooks/use-limits'
 import { router } from 'expo-router'
-import { useCallback } from 'react'
 
 export const useLimitCheck = () => {
-	const { anyLimitReached, mapsReached, publishersReached } = useLimits()
+	const { anyLimitReached, mapsReached, publishersReached, phonesReached } = useLimits()
 	const { type } = useSession()
 
-	const checkMapLimit = useCallback(() => {
+	const checkMapLimit = () => {
 		if (type !== 'admin') return true
 		if (mapsReached) {
 			router.push('/(app)/limit-alert')
 			return false
 		}
 		return true
-	}, [mapsReached, type])
+	}
 
-	const checkPublisherLimit = useCallback(() => {
+	const checkPublisherLimit = () => {
 		if (type !== 'admin') return true
 		if (publishersReached) {
 			router.push('/(app)/limit-alert')
 			return false
 		}
 		return true
-	}, [publishersReached, type])
+	}
 
-	const checkAnyLimit = useCallback(() => {
+	const checkPhoneLimit = () => {
+		if (type !== 'admin') return true
+		if (phonesReached) {
+			router.push('/(app)/limit-alert')
+			return false
+		}
+		return true
+	}
+
+	const checkAnyLimit = () => {
 		if (type !== 'admin') return true
 		if (anyLimitReached) {
 			router.push('/(app)/limit-alert')
 			return false
 		}
 		return true
-	}, [anyLimitReached, type])
+	}
 
 	return {
 		checkMapLimit,
 		checkPublisherLimit,
+		checkPhoneLimit,
 		checkAnyLimit,
 		mapsReached,
 		publishersReached,
+		phonesReached,
 		anyLimitReached,
 	}
 }

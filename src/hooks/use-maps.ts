@@ -1,12 +1,14 @@
 import { useSession } from '@/contexts/session-provider'
+import { MAP_TAGS } from '@/constants/content'
 import { Map } from '@/interfaces'
 import db from '@/lib/db'
+import { groupMaps } from '@/utils/group-maps'
 
 type Props = {
 	search?: string
 	city?: string
 	district?: string
-	status?: 'assigned' | 'unassigned' | 'no-visit' | ''
+	status?: 'assigned' | 'unassigned' | 'no-visit' | 'student' | ''
 	enabled?: boolean
 	limit?: number
 	offset?: number
@@ -29,18 +31,13 @@ const useMaps = (
 
 	const active = !!(enabled && congregation)
 
-	// Build where conditions
 	const whereConditions: any = {
-		congregation: congregation ? congregation.id : null,
-		tag: { $not: 'nao-visitar' },
+		congregation: congregation!.id,
+		tag: { $ne: MAP_TAGS.NO_VISIT },
 	}
 
 	if (search) {
-		whereConditions.or = [
-			{ name: { $ilike: `%${search}%` } },
-			{ district: { $ilike: `%${search}%` } },
-			{ 'assigned.name': { $ilike: `%${search}%` } },
-		]
+		whereConditions.or = [{ name: { $ilike: `%${search}%` } }, { district: { $ilike: `%${search}%` } }]
 	}
 
 	if (city) {
@@ -56,33 +53,34 @@ const useMaps = (
 	} else if (status === 'unassigned') {
 		whereConditions.assigned = { $isNull: true }
 	} else if (status === 'no-visit') {
-		whereConditions.tag = 'nao-visitar'
+		whereConditions.tag = MAP_TAGS.NO_VISIT
+	} else if (status === 'student') {
+		whereConditions.tag = MAP_TAGS.STUDENT
 	}
 
 	const { data, isLoading, error } = db.useQuery(
 		active
 			? {
-					maps: {
-						$: {
-							where: whereConditions,
-							order: { visited: 'asc' },
-						},
-						city: {},
-						assigned: {},
+				maps: {
+					$: {
+						where: whereConditions,
+						order: { visited: 'asc' },
 					},
-				}
+					city: {},
+					assigned: {},
+				},
+			}
 			: null
 	)
 
+	const maps = (data?.maps as Map[]) || []
+
 	return {
-		maps: (data?.maps as Map[]) || [],
+		maps,
+		grouped: groupMaps(maps),
 		loading: isLoading,
 		error,
-		mutate: () => {},
-		loadMore: () => {},
-		loadingMore: false,
-		hasMore: false,
-		total: data?.maps?.length || 0,
+		total: maps.length,
 		queryKey: ['maps', search, city, district, status, congregation],
 	}
 }

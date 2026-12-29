@@ -20,6 +20,15 @@ export const SubscriptionProvider = ({ children }: { children: React.ReactNode }
 	const [expired, setExpired] = useState<boolean>(false)
 	const [isUserSubscribed, setIsUserSubscribed] = useState<boolean>(false)
 	const { type, current } = useSession()
+	const [prevCurrent, setPrevCurrent] = useState(current)
+
+	if (current !== prevCurrent) {
+		setPrevCurrent(current)
+		if (!current) {
+			setSubscribed(false)
+			setIsUserSubscribed(false)
+		}
+	}
 
 	const fetchSubscription = useCallback(async () => {
 		try {
@@ -44,15 +53,13 @@ export const SubscriptionProvider = ({ children }: { children: React.ReactNode }
 	}, [current])
 
 	useEffect(() => {
-		if (!current) {
-			setSubscribed(false)
-			setIsUserSubscribed(false)
-			return
-		}
-		if (type === 'publisher') return
+		if (!current || type === 'publisher') return
 
-		fetchSubscription()
-		checkUserSubscription()
+		const load = async () => {
+			await fetchSubscription()
+			await checkUserSubscription()
+		}
+		load()
 	}, [current, type, fetchSubscription, checkUserSubscription])
 
 	return (

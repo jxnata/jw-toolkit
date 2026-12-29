@@ -1,6 +1,13 @@
+import Text from '@/components/text'
+import { AssignedBadge, TagBadge } from '@/components/badge'
 import Button from '@/components/button'
 import Dropdown from '@/components/dropdown'
-import MapViewDetails from '@/components/map-view-details'
+import MapPanel from '@/components/map-panel'
+import PersonalAnnotation from '@/components/personal-annotation'
+import { VisitInfo } from '@/components/territory-card'
+import TerritoryMap from '@/components/territory-map'
+import { useSession } from '@/contexts/session-provider'
+import useGroupMaps from '@/hooks/use-group-maps'
 import useMap from '@/hooks/use-map'
 import usePublishers from '@/hooks/use-publishers'
 import { useThemedColors } from '@/hooks/use-themed-colors'
@@ -9,34 +16,81 @@ import { AddAssignmentReq } from '@/interfaces/api/assignments'
 import { error, success } from '@/messages/add'
 import { error as removeError, success as removeSuccess } from '@/messages/delete'
 import { mapsService } from '@/services/instantdb'
-import { getMapRegion } from '@/utils/get-map-region'
-import { getMarkerCoordinate } from '@/utils/get-marker-coordinate'
+import { buildMapPdfHtml, mapPdfFileName } from '@/utils/map-pdf'
 import { Stack, router, useLocalSearchParams } from 'expo-router'
-import { Pencil, Trash } from 'lucide-react-native'
-import { useCallback, useMemo } from 'react'
+import * as Sharing from 'expo-sharing'
+import { FileDown, Pencil, Trash } from 'lucide-react-native'
+import { useEffect, useState } from 'react'
 import { Controller, SubmitHandler, useForm } from 'react-hook-form'
-import { Alert, Text, TouchableOpacity, View } from 'react-native'
-import MapView, { Marker } from 'react-native-maps'
+import { ActivityIndicator, Alert, TouchableOpacity, View } from 'react-native'
+import { generatePDF } from 'react-native-html-to-pdf'
+import Toast from 'react-native-toast-message'
 
 const ViewMap = () => {
 	const { data } = useLocalSearchParams()
 	const params = JSON.parse((data as string) || '{}') as Map
 	const { map } = useMap({ mapId: params.id })
+	const { maps: groupMaps } = useGroupMaps(map?.group_code || '')
 	const { publishers } = usePublishers()
-	const { control, formState, handleSubmit } = useForm<AddAssignmentReq>({
+	const { colors } = useThemedColors()
+	const { congregation } = useSession()
+	const [exporting, setExporting] = useState(false)
+
+	const publisherList = publishers.map((p) => ({ label: p.name, value: p.id }))
+
+	const { control, formState, handleSubmit, reset } = useForm<AddAssignmentReq>({
 		defaultValues: { assigned: typeof params.assigned === 'object' ? params.assigned!.id : params.assigned },
 	})
-	const { colors } = useThemedColors()
 
-	const publisherList = useMemo(() => publishers.map((p) => ({ label: p.name, value: p.id })), [publishers])
-	const region = getMapRegion(map ? [map.lat, map.lng] : [0, 0])
-	const marker = getMarkerCoordinate(map ? [map.lat, map.lng] : [0, 0])
+	useEffect(() => {
+		if (map) {
+			const assignedId = typeof map.assigned === 'object' ? (map.assigned?.id ?? '') : (map.assigned ?? '')
+			reset({ assigned: assignedId })
+		}
+	}, [map, reset])
+
+	const removeAssignment = async () => {
+		try {
+			const assignedId = typeof map?.assigned === 'object' ? map?.assigned?.id : map?.assigned
+			if (!assignedId) return
+
+			if (map?.group_code && groupMaps.length > 0) {
+				const groupMapsList = groupMaps
+					.filter((m) => m.assigned)
+					.map((m) => ({ id: m.id, assigned: typeof m.assigned === 'object' ? m.assigned!.id! : m.assigned! }))
+				await mapsService.unassignMaps(groupMapsList)
+				removeSuccess(`${groupMapsList.length} designações removidas`)
+			} else {
+				await mapsService.unassignMap(params.id, assignedId)
+				removeSuccess('designação')
+			}
+
+			router.back()
+		} catch (err) {
+			removeError('designação')
+			console.error('Failed to remove assignment:', err)
+		}
+	}
+
+	const showRemoveAlert = () =>
+		Alert.alert('Remover designação', 'Deseja remover a designação deste mapa?', [
+			{ text: 'Cancelar', style: 'cancel' },
+			{ text: 'Sim, remover', onPress: () => removeAssignment(), style: 'destructive' },
+		])
 
 	const save: SubmitHandler<AddAssignmentReq> = async (data) => {
-		try {
-			await mapsService.assignMap(params.id, data.assigned)
+		const publisher = publishers.find((p) => p.id === data.assigned)
+		if (!map || !publisher || !congregation) return
 
-			success('designação')
+		try {
+			if (map.group_code && groupMaps.length > 0) {
+				await mapsService.assignMaps(groupMaps, { publisher, congregationId: congregation.id })
+				success(`${groupMaps.length} mapas designados`)
+			} else {
+				await mapsService.assignMaps([map], { publisher, congregationId: congregation.id })
+				success('designação')
+			}
+
 			router.back()
 		} catch (err) {
 			error('designação')
@@ -44,7 +98,7 @@ const ViewMap = () => {
 		}
 	}
 
-	const deleteMap = useCallback(async () => {
+	const deleteMap = async () => {
 		try {
 			await mapsService.deleteMap(params.id)
 
@@ -54,62 +108,124 @@ const ViewMap = () => {
 			removeError('maps')
 			console.error('Failed to delete map:', err)
 		}
-	}, [params.id])
+	}
 
-	const showDeleteAlert = useCallback(
-		() =>
-			Alert.alert('Excluir', 'Deseja excluir o mapa e todas as designações relacionadas? Essa opção não pode ser revertida.', [
-				{
-					text: 'Cancelar',
-					style: 'cancel',
-				},
-				{
-					text: 'Sim, excluir',
-					onPress: () => deleteMap(),
-					style: 'default',
-				},
-			]),
-		[deleteMap]
-	)
+	const showDeleteAlert = () =>
+		Alert.alert('Excluir', 'Deseja excluir o mapa e todas as designações relacionadas? Essa opção não pode ser revertida.', [
+			{
+				text: 'Cancelar',
+				style: 'cancel',
+			},
+			{
+				text: 'Sim, excluir',
+				onPress: () => deleteMap(),
+				style: 'default',
+			},
+		])
 
-	const HeaderRight = useCallback(
-		() => (
-			<View className="flex-row">
-				<TouchableOpacity
-					onPress={() =>
-						router.replace({
-							pathname: `/admin/maps/${params.id}/edit`,
-							params: { data: JSON.stringify(map) },
-						})
-					}
-					disabled={!map}
-					className="mx-2">
-					<Pencil size={24} color={colors.foreground} />
-				</TouchableOpacity>
-				<TouchableOpacity onPress={showDeleteAlert} className="mx-2">
-					<Trash size={24} color={colors.foreground} />
-				</TouchableOpacity>
-			</View>
-		),
-		[map, showDeleteAlert, params.id, colors]
+	const exportPDF = async () => {
+		if (!map || exporting) return
+
+		setExporting(true)
+
+		try {
+			const file = await generatePDF({
+				html: buildMapPdfHtml(map, congregation?.name),
+				fileName: mapPdfFileName(map),
+			})
+
+			if (!file.filePath) throw new Error('PDF file path is empty')
+
+			await Sharing.shareAsync(`file://${file.filePath}`, {
+				mimeType: 'application/pdf',
+				dialogTitle: 'Compartilhar PDF',
+				UTI: 'com.adobe.pdf',
+			})
+		} catch (err) {
+			Toast.show({ type: 'error', text1: 'Erro', text2: 'Erro ao exportar o mapa em PDF' })
+			console.error('Failed to export map PDF:', err)
+		} finally {
+			setExporting(false)
+		}
+	}
+
+	const HeaderRight = () => (
+		<View className="flex-row">
+			<TouchableOpacity onPress={exportPDF} disabled={!map || exporting} className="mx-2">
+				{exporting ? (
+					<ActivityIndicator size="small" color={colors.foreground} />
+				) : (
+					<FileDown size={24} color={colors.foreground} />
+				)}
+			</TouchableOpacity>
+			<TouchableOpacity
+				onPress={() =>
+					router.replace({
+						pathname: `/admin/maps/${params.id}/edit`,
+						params: { data: JSON.stringify(map) },
+					})
+				}
+				disabled={!map}
+				className="mx-2">
+				<Pencil size={24} color={colors.foreground} />
+			</TouchableOpacity>
+			<TouchableOpacity onPress={showDeleteAlert} className="mx-2">
+				<Trash size={24} color={colors.foreground} />
+			</TouchableOpacity>
+		</View>
 	)
 
 	return (
-		<View className="flex">
+		<View className="flex-1">
 			<Stack.Screen options={{ title: map ? map.name : '', headerRight: HeaderRight }} />
-			<View className="flex h-full w-full bg-background">
-				<View className="p-4">
-					{!!map && (
-						<>
-							<MapViewDetails map={map} />
-							{!map.assigned ? (
-								<View>
-									<Text className="py-2 font-medium text-sm text-foreground">Designar mapa</Text>
+
+			{!!map && (
+				<>
+					<TerritoryMap map={{ lat: map.lat, lng: map.lng, name: map.name }} />
+
+					<MapPanel>
+						{/* Status, then everything known about the map, one item per line */}
+						<View className="mb-4 gap-1">
+							<View className="mb-1 flex-row flex-wrap gap-2">
+								<AssignedBadge assigned={!!map.assigned} />
+								{!!map.tag && <TagBadge tag={map.tag} />}
+							</View>
+							<Text className="font-bold text-lg text-foreground">
+								{map.city?.name} - {map.name}
+							</Text>
+							{!!map.address && <Text className="font-medium text-foreground">{map.address}</Text>}
+							{!!map.district && <Text className="font-medium text-foreground">{map.district}</Text>}
+							<VisitInfo visit={map} />
+							{!!map.details && <Text className="font-medium text-foreground">{map.details}</Text>}
+							{!!map.group_code && (
+								<Text className="font-semibold text-sm text-foreground">
+									Grupo {map.group_code.toUpperCase()} · {groupMaps.length} mapas serão designados
+								</Text>
+							)}
+						</View>
+
+						{/* Personal annotation */}
+						<PersonalAnnotation map={map} />
+
+						{/* Assignment */}
+						<View className="mt-1">
+							{map.assigned ? (
+								<>
+									<Text className="py-2 font-medium text-foreground">Designado para:</Text>
+									<View className="mb-3 rounded-xl bg-card px-4 py-3">
+										<Text className="font-semibold text-foreground">{map.assigned.name}</Text>
+									</View>
+									<Button variant="danger" onPress={showRemoveAlert}>
+										Remover Designação
+									</Button>
+								</>
+							) : (
+								<>
+									<Text className="py-2 font-medium text-foreground">Designar para:</Text>
 									<Controller
 										control={control}
-										rules={{ required: true }}
 										name="assigned"
-										render={({ field: { onChange, onBlur, value } }) => (
+										render={({ field: { onChange, value } }) => (
 											<Dropdown
 												placeholder="Selecione um publicador..."
 												options={publisherList}
@@ -120,57 +236,21 @@ const ViewMap = () => {
 										)}
 									/>
 									{map.tag === 'nao-visitar' && (
-										<Text className="py-2 font-medium text-danger-500">
+										<Text className="py-2 font-medium text-negative">
 											Não é possível designar esse mapa pois está marcado como &quot;não visitar&quot;.
 										</Text>
 									)}
 									<View className="mt-2">
-										{formState.isValid && (
-											<Button
-												disabled={!formState.isValid}
-												loading={formState.isSubmitting}
-												onPress={handleSubmit(save)}>
-												Designar
-											</Button>
-										)}
+										<Button disabled={!formState.isValid} loading={formState.isSubmitting} onPress={handleSubmit(save)}>
+											Salvar designação
+										</Button>
 									</View>
-								</View>
-							) : (
-								<View className="ml-2 mt-2 flex-row items-baseline">
-									<View>
-										<Text className="font-medium text-sm text-foreground">Designado para:</Text>
-									</View>
-									<View className="ml-2.5">
-										{typeof map.assigned === 'object' && (
-											<Text className="font-medium text-[15px] text-foreground">{map.assigned.name}</Text>
-										)}
-									</View>
-								</View>
+								</>
 							)}
-						</>
-					)}
-				</View>
-				{!!map && (
-					<View className="m-2.5 flex-1 overflow-hidden rounded-lg">
-						<MapView
-							style={{ width: '100%', height: '100%' }}
-							initialRegion={{
-								latitude: region.latitude,
-								longitude: region.longitude,
-								latitudeDelta: 0.01,
-								longitudeDelta: 0.01,
-							}}>
-							<Marker
-								coordinate={{
-									latitude: marker.latitude,
-									longitude: marker.longitude,
-								}}
-								title={map.name}
-							/>
-						</MapView>
-					</View>
-				)}
-			</View>
+						</View>
+					</MapPanel>
+				</>
+			)}
 		</View>
 	)
 }
