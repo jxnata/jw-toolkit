@@ -1,3 +1,4 @@
+import { TagBadge } from '@/components/badge'
 import Button from '@/components/button'
 import ButtonRow from '@/components/button-row'
 import MapPanel from '@/components/map-panel'
@@ -21,6 +22,7 @@ interface AssignmentMap {
 	found?: boolean | null
 	found_info?: string | null
 	assigned?: unknown
+	tag?: string | null
 }
 
 interface AssignmentProps {
@@ -62,6 +64,11 @@ const AssignmentControls = ({ assignment, onFinish }: AssignmentProps) => {
 				</ButtonRow>
 			}>
 			<View className="gap-1">
+				{!!assignment.tag && (
+					<View className="mb-1 flex-row">
+						<TagBadge tag={assignment.tag} />
+					</View>
+				)}
 				<Text className="font-semibold text-sm text-foreground opacity-80">Endereço</Text>
 				<Text className="font-bold text-lg text-foreground">{assignment.address}</Text>
 				{!!assignment.district && <Text className="font-medium text-foreground">{assignment.district}</Text>}

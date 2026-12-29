@@ -20,8 +20,11 @@ export const AssignedBadge = ({ assigned }: { assigned: boolean }) => (
 	<Badge color={assigned ? 'bg-primary-700' : 'bg-success-600'}>{assigned ? MAP_STATUS_LABELS.ASSIGNED : MAP_STATUS_LABELS.FREE}</Badge>
 )
 
-export const TagBadge = ({ tag }: { tag: string }) => (
-	<Badge color={getBadgeColor(tag)}>{STATUS_NAME[tag as keyof typeof STATUS_NAME] ?? tag}</Badge>
-)
+/** `count` is for groups, where the tag may not apply to every map. */
+export const TagBadge = ({ tag, count }: { tag: string; count?: number }) => {
+	const name = STATUS_NAME[tag as keyof typeof STATUS_NAME] ?? tag
+
+	return <Badge color={getBadgeColor(tag)}>{count ? `${name} (${count})` : name}</Badge>
+}
 
 export default Badge

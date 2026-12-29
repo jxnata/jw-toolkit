@@ -1,9 +1,10 @@
-import { AssignedBadge } from '@/components/badge'
+import { AssignedBadge, TagBadge } from '@/components/badge'
 import { AssignedTo, TerritoryCard, VisitInfo } from '@/components/territory-card'
 import Text from '@/components/text'
 import { useDistance } from '@/hooks/use-distance'
 import { useFontScale } from '@/hooks/use-font-scale'
 import { useThemedColors } from '@/hooks/use-themed-colors'
+import { countTags } from '@/utils/count-tags'
 import { firstName } from '@/utils/first-name'
 import { MapGroup } from '@/utils/group-maps'
 import { isValidCoordinate } from '@/utils/is-valid-coordinate'
@@ -27,6 +28,7 @@ const MapGroupItem = ({ group, location, onPress }: MapGroupItemProps) => {
 	const mapNames = group.maps.map((m) => m.name).join(', ')
 	const mapDistricts = uniqBy(compact(group.maps.map((m) => m.district)), 'district').join(', ')
 	const lastVisited = group.maps.sort((a, b) => (b.visited ? 1 : -1))[0]
+	const tags = countTags(group.maps)
 	const assignedMap = group.maps.find((m) => !!m.assigned)
 	const assignedNames = uniq(group.maps.filter((m) => !!m.assigned).map((m) => firstName(m.assigned ? m.assigned.name : ''))).join(', ')
 
@@ -48,6 +50,13 @@ const MapGroupItem = ({ group, location, onPress }: MapGroupItemProps) => {
 					</View>
 				</>
 			}>
+			{tags.length > 0 && (
+				<View className="mb-1 flex-row flex-wrap gap-2">
+					{tags.map(({ tag, count }) => (
+						<TagBadge key={tag} tag={tag} count={count} />
+					))}
+				</View>
+			)}
 			{/* Bigger fonts fit fewer names per line */}
 			<Text numberOfLines={large ? 6 : 3} className="font-bold text-foreground">
 				{mapNames}

@@ -1,4 +1,4 @@
-import { AssignedBadge } from '@/components/badge'
+import { AssignedBadge, TagBadge } from '@/components/badge'
 import { AssignedTo, TerritoryCard, VisitInfo } from '@/components/territory-card'
 import Text from '@/components/text'
 import { useSession } from '@/contexts/session-provider'
@@ -21,7 +21,15 @@ const AssignmentItem = ({ map, location, hidePublisher, onPress }: AssignmentPro
 	const distance = useDistance(location, map.lat, map.lng)
 
 	return (
-		<TerritoryCard onPress={onPress} distance={distance} badges={<AssignedBadge assigned={!!map.assigned} />}>
+		<TerritoryCard
+			onPress={onPress}
+			distance={distance}
+			badges={
+				<>
+					<AssignedBadge assigned={!!map.assigned} />
+					{!!map.tag && <TagBadge tag={map.tag} />}
+				</>
+			}>
 			<Text className="font-bold text-foreground">{map.city ? `${map.city.name} - ${map.name}` : map.name}</Text>
 			<Text className="font-medium text-foreground">{map.address}</Text>
 			{!!map.district && <Text className="font-medium text-sm text-foreground">{map.district}</Text>}
