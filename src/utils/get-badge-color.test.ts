@@ -1,8 +1,8 @@
 import { getBadgeColor } from './get-badge-color'
 
 describe('getBadgeColor', () => {
-	it('returns bg-primary-700 for estudante tag', () => {
-		expect(getBadgeColor('estudante')).toBe('bg-primary-700')
+	it('returns bg-sky-700 for estudante tag', () => {
+		expect(getBadgeColor('estudante')).toBe('bg-sky-700')
 	})
 
 	it('returns bg-stone-600 for mudou-se tag', () => {

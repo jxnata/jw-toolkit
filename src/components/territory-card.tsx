@@ -38,7 +38,7 @@ type VisitInfoProps = {
 }
 
 export const VisitInfo = ({ visit }: VisitInfoProps) => {
-	if (!visit.visited) return <Text className="font-medium text-sm text-foreground opacity-80">Ainda não visitado</Text>
+	if (!visit.visited) return <Text className="font-semibold text-sm text-positive">Ainda não visitado</Text>
 
 	const found = !!visit.found
 
