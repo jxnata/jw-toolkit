@@ -38,14 +38,14 @@ export const AssignedTo = ({ name }: { name: string }) => (
 )
 
 /** Line of a card with an icon before the text, aligned to its first line. */
-const IconLine = ({ icon, children }: { icon: React.ReactNode; children: React.ReactNode }) => (
+export const IconLine = ({ icon, children }: { icon: React.ReactNode; children: React.ReactNode }) => (
 	<View className="flex-row gap-2">
 		<View className="flex-row items-center self-start">
 			{/* Zero width character: gives this view the height of a line in any font size, to center the icon on it */}
 			<Text className="text-sm">{'\u200B'}</Text>
 			{icon}
 		</View>
-		<View className="flex-1">{children}</View>
+		<View className="shrink">{children}</View>
 	</View>
 )
 

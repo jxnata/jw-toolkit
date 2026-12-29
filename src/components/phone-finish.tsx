@@ -1,6 +1,7 @@
 import Button from '@/components/button'
 import FinishStep from '@/components/finish-step'
 import Text from '@/components/text'
+import { answeredOptions, callQuestionOptions } from '@/constants/call-results'
 import { useSession } from '@/contexts/session-provider'
 import { useThemedColors } from '@/hooks/use-themed-colors'
 import { error, success } from '@/messages/edit'
@@ -10,54 +11,6 @@ import { useState } from 'react'
 import { ActivityIndicator, View } from 'react-native'
 
 type Step = 'question' | 'details'
-
-const questionOptions = [
-	{
-		value: 'yes',
-		icon: '\ue637',
-		iconColor: '#719453',
-		bgColor: 'bg-success/10',
-		title: 'Sim',
-		description: 'A pessoa atendeu ou respondeu',
-	},
-	{
-		value: 'no',
-		icon: '\ue6f1',
-		iconColor: '#bf616a',
-		bgColor: 'bg-danger/10',
-		title: 'Não',
-		description: 'Ninguém atendeu ou respondeu',
-	},
-]
-
-// Icons are jw-icons glyphs, the same ones the map finish flow uses (src/constants/visit-results.ts)
-const answeredOptions = [
-	{
-		value: 'Falei com o surdo',
-		icon: '\ue6bd',
-		title: 'Falei com o surdo',
-		description: 'A pessoa surda atendeu ou respondeu',
-	},
-	{
-		value: 'Falei com um familiar',
-		icon: '\ue656',
-		title: 'Falei com um familiar',
-		description: 'Um familiar atendeu ou respondeu',
-	},
-	{
-		value: 'Convidei para a Celebração',
-		icon: '\ue6ed',
-		title: 'Convidei para a Celebração',
-		description: 'Enviou convite para a Celebração da Morte de Cristo',
-	},
-	{
-		value: 'Convidei para o Congresso',
-		icon: '\ue601',
-		title: 'Convidei para o Congresso',
-		description: 'Enviou convite para o Congresso',
-	},
-	{ value: 'Outro', icon: '\ue6d9', title: 'Outro', description: 'Outra situação ocorreu' },
-].map((option) => ({ ...option, iconColor: '#bb7424', bgColor: 'bg-primary/10' }))
 
 // Finish flow of a phone territory, shared by the admin ("my assignments") and publisher stacks
 const PhoneFinish = () => {
@@ -113,7 +66,7 @@ const PhoneFinish = () => {
 		)
 	}
 
-	const options = step === 'question' ? questionOptions : answeredOptions
+	const options = step === 'question' ? callQuestionOptions : answeredOptions
 	const title = step === 'question' ? 'Conseguiu falar com alguém?' : 'O que aconteceu?'
 
 	return (
