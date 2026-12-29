@@ -2,10 +2,9 @@ import { AssignedBadge } from '@/components/badge'
 import { AssignedTo, TerritoryCard, VisitInfo } from '@/components/territory-card'
 import Text from '@/components/text'
 import { useSession } from '@/contexts/session-provider'
+import { useDistance } from '@/hooks/use-distance'
 import { usePersonalAnnotations } from '@/hooks/use-personal-annotations'
 import { Map } from '@/interfaces'
-import { getLocationDistance } from '@/utils/get-location-distance'
-import { useQuery } from '@tanstack/react-query'
 import { LocationObjectCoords } from 'expo-location'
 
 interface AssignmentProps {
@@ -19,11 +18,7 @@ const AssignmentItem = ({ map, location, hidePublisher, onPress }: AssignmentPro
 	const { current } = useSession()
 	const { hasAnnotation, annotation } = usePersonalAnnotations(map.id, current!.id)
 
-	const { data: distance } = useQuery({
-		queryKey: ['distance', location?.latitude.toFixed(4), location?.longitude.toFixed(4), map.lat.toFixed(4), map.lng.toFixed(4)],
-		queryFn: () => getLocationDistance(location, [map.lat, map.lng]),
-		enabled: !!location,
-	})
+	const distance = useDistance(location, map.lat, map.lng)
 
 	return (
 		<TerritoryCard onPress={onPress} distance={distance} badges={<AssignedBadge assigned={!!map.assigned} />}>

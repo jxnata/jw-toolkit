@@ -1,12 +1,12 @@
 import { AssignedBadge } from '@/components/badge'
 import { AssignedTo, TerritoryCard, VisitInfo } from '@/components/territory-card'
 import Text from '@/components/text'
+import { useDistance } from '@/hooks/use-distance'
 import { useFontScale } from '@/hooks/use-font-scale'
 import { useThemedColors } from '@/hooks/use-themed-colors'
 import { firstName } from '@/utils/first-name'
-import { getLocationDistance } from '@/utils/get-location-distance'
 import { MapGroup } from '@/utils/group-maps'
-import { useQuery } from '@tanstack/react-query'
+import { isValidCoordinate } from '@/utils/is-valid-coordinate'
 import { LocationObjectCoords } from 'expo-location'
 import getCenter from 'geolib/es/getCenter'
 import { compact, uniq, uniqBy } from 'lodash'
@@ -30,19 +30,10 @@ const MapGroupItem = ({ group, location, onPress }: MapGroupItemProps) => {
 	const assignedMap = group.maps.find((m) => !!m.assigned)
 	const assignedNames = uniq(group.maps.filter((m) => !!m.assigned).map((m) => firstName(m.assigned ? m.assigned.name : ''))).join(', ')
 
-	const center = getCenter(group.maps.map((m) => ({ latitude: m.lat, longitude: m.lng })))
+	const located = group.maps.filter((m) => isValidCoordinate(m.lat, m.lng))
+	const center = getCenter(located.map((m) => ({ latitude: m.lat, longitude: m.lng })))
 
-	const { data: distance } = useQuery({
-		queryKey: [
-			'distance',
-			location?.latitude.toFixed(4),
-			location?.longitude.toFixed(4),
-			center && center.latitude.toFixed(4),
-			center && center.longitude.toFixed(4),
-		],
-		queryFn: () => (center ? getLocationDistance(location, [center.latitude, center.longitude]) : undefined),
-		enabled: !!location && !!center,
-	})
+	const distance = useDistance(location, center ? center.latitude : null, center ? center.longitude : null)
 
 	return (
 		<TerritoryCard
