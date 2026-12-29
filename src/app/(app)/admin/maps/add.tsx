@@ -13,6 +13,7 @@ import { error, success } from '@/messages/add'
 import { mapsService } from '@/services/instantdb'
 import { getCoordinates } from '@/utils/get-coordinates'
 import { getMapRegion } from '@/utils/get-map-region'
+import { mapNameRules } from '@/utils/map-name-rules'
 import { setCoordinates } from '@/utils/set-coordinates'
 import { Stack, router } from 'expo-router'
 import { MapPinPlus, Save } from 'lucide-react-native'
@@ -25,7 +26,7 @@ const AddMap = () => {
 	const { cities } = useCities()
 	const { congregation } = useSession()
 	const { checkMapLimit } = useLimitCheck()
-	const { control, formState, handleSubmit, setValue } = useForm<AddMapReq>()
+	const { control, formState, handleSubmit, setValue } = useForm<AddMapReq>({ mode: 'onTouched' })
 	const { colors } = useThemedColors()
 
 	const coordinates = useWatch({ control, name: 'coordinates' })
@@ -76,15 +77,16 @@ const AddMap = () => {
 			<Stack.Screen options={{ title: 'Novo Mapa' }} />
 			<Controller
 				control={control}
-				rules={{ required: true }}
+				rules={mapNameRules}
 				name="name"
-				render={({ field: { onChange, onBlur, value } }) => (
+				render={({ field: { onChange, onBlur, value }, fieldState }) => (
 					<Input
-						label="Nome"
-						placeholder="Nome do mapa"
+						label="Número do Mapa"
+						placeholder="Ex: Mapa 12"
 						onBlur={onBlur}
 						onChangeText={onChange}
 						value={value}
+						error={fieldState.error}
 						editable={!formState.isSubmitting}
 					/>
 				)}

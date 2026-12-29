@@ -12,10 +12,11 @@ import { error, success } from '@/messages/edit'
 import { mapsService } from '@/services/instantdb'
 import { getCoordinates } from '@/utils/get-coordinates'
 import { getMapRegion } from '@/utils/get-map-region'
+import { mapNameRules } from '@/utils/map-name-rules'
 import { setCoordinates } from '@/utils/set-coordinates'
 import { Stack, router, useLocalSearchParams } from 'expo-router'
 import { MapPinPlus } from 'lucide-react-native'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Controller, SubmitHandler, useForm, useWatch } from 'react-hook-form'
 import { Modal, TouchableOpacity, View } from 'react-native'
 
@@ -38,7 +39,13 @@ const EditMap = () => {
 			}
 		: undefined
 
-	const { control, formState, handleSubmit, setValue } = useForm<EditMapReq>({ defaultValues })
+	const { control, formState, handleSubmit, setValue, trigger } = useForm<EditMapReq>({ mode: 'onChange', defaultValues })
+
+	// Maps saved before the rule may have no number: show why the save button is disabled
+	useEffect(() => {
+		trigger('name')
+	}, [trigger])
+
 	const coordinates = useWatch({ control, name: 'coordinates' })
 
 	const toggleMap = () => {
@@ -82,15 +89,16 @@ const EditMap = () => {
 			<Stack.Screen options={{ title: 'Editar Mapa' }} />
 			<Controller
 				control={control}
-				rules={{ required: true }}
+				rules={mapNameRules}
 				name="name"
-				render={({ field: { onChange, onBlur, value } }) => (
+				render={({ field: { onChange, onBlur, value }, fieldState }) => (
 					<Input
-						label="Nome"
-						placeholder="Nome do mapa"
+						label="Número do Mapa"
+						placeholder="Ex: Mapa 12"
 						onBlur={onBlur}
 						onChangeText={onChange}
 						value={value}
+						error={fieldState.error}
 						editable={!formState.isSubmitting}
 					/>
 				)}
